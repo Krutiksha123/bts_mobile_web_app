@@ -46,7 +46,8 @@ describe('Projects, tasks and daily updates (e2e)', () => {
       upload: (u: string, name: string, data: Buffer) => auth(s().post(`/api/v1${u}`)).attach('file', data, name),
     };
   };
-  const notes = (who: Who, type: string) => prisma.notification.findMany({ where: { userId: users[who], type } });
+  const notes = (who: Who, type: string, about?: string) =>
+    prisma.notification.findMany({ where: { userId: users[who], type, ...(about ? { body: { contains: about } } : {}) } });
 
   async function cleanup() {
     await prisma.task.deleteMany({ where: { title: { startsWith: '[e2e]' } } });
@@ -280,8 +281,8 @@ describe('Projects, tasks and daily updates (e2e)', () => {
       const jobs = app.get(JobsService);
       await jobs.overdueTaskAlerts();
       await jobs.overdueTaskAlerts();
-      expect(await notes('arjun', 'task.overdue')).toHaveLength(working ? 1 : 0);
-      expect(await notes('tl', 'task.overdue')).toHaveLength(working ? 1 : 0);
+      expect(await notes('arjun', 'task.overdue', '[e2e] Overdue')).toHaveLength(working ? 1 : 0);
+      expect(await notes('tl', 'task.overdue', '[e2e] Overdue')).toHaveLength(working ? 1 : 0);
     });
 
     it('reminds owners with in-progress tasks and no update today, once', async () => {

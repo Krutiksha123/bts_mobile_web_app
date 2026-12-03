@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import type { DepartmentDto, EmployeeDto, LeaveBalanceDto, LeaveRequestDto, Paginated, RegisterRow } from '@bts/shared';
+import type { DepartmentDto, EmployeeDto, LeaveBalanceDto, LeaveRequestDto, Paginated, RegisterRow, TaskDto, TaskSummaryDto } from '@bts/shared';
 import { http } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { TodayCard } from '../components/TodayCard';
+import { TaskTable } from '../components/work';
 import { Balances } from './LeavePage';
 
 export function DashboardPage() {
@@ -26,6 +27,17 @@ export function DashboardPage() {
   });
   const balances = useQuery({ queryKey: ['leave', 'balances', 'me'], queryFn: () => http.get<LeaveBalanceDto[]>('/leave/balances/me'), enabled: !!user!.employeeId });
 
+  const myTasks = useQuery({
+    queryKey: ['tasks', 'list', 'dash-mine'],
+    queryFn: () => http.get<TaskDto[]>('/tasks?view=mine&status=open'),
+    enabled: !!user!.employeeId && can('tasks.read'),
+  });
+  const teamTasks = useQuery({
+    queryKey: ['tasks', 'summary', 'team'],
+    queryFn: () => http.get<TaskSummaryDto>('/tasks/summary?view=team'),
+    enabled: manager && can('tasks.read'),
+  });
+
   const reg = register.data ?? [];
   const count = (...s: string[]) => reg.filter((r) => s.includes(r.day.status)).length;
   const monthAgo = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
@@ -34,6 +46,26 @@ export function DashboardPage() {
     <>
       <h1>Welcome, {user!.fullName.split(' ')[0]}</h1>
       {user!.employeeId && <TodayCard />}
+
+      {user!.employeeId && myTasks.data && (
+        <>
+          <div className="page-head"><h3>My open tasks</h3><Link to="/tasks">All tasks</Link></div>
+          <div className="card flush"><TaskTable tasks={myTasks.data.slice(0, 6)} showOwner={false} empty="No open tasks. Nice." /></div>
+        </>
+      )}
+
+      {manager && teamTasks.data && (
+        <>
+          <div className="page-head"><h3>Team tasks</h3><Link to="/tasks?tab=team">Open team tasks</Link></div>
+          <div className="stats">
+            <div className="stat"><span>Open</span><b>{teamTasks.data.notStarted + teamTasks.data.inProgress + teamTasks.data.blocked + teamTasks.data.submitted}</b></div>
+            <div className="stat"><span>Overdue</span><b className={teamTasks.data.overdue ? 'warn' : ''}>{teamTasks.data.overdue}</b></div>
+            <div className="stat"><span>Blocked</span><b>{teamTasks.data.blocked}</b></div>
+            <div className="stat"><span>No update today</span><b>{teamTasks.data.noUpdateToday}</b></div>
+            {can('tasks.assign') && <div className="stat"><span>Updates to review</span><b>{teamTasks.data.updatesToReview}</b><Link className="small" to="/tasks?tab=review">Review</Link></div>}
+          </div>
+        </>
+      )}
 
       {reviewer && (
         <>
