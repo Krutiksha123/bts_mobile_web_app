@@ -150,6 +150,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   DIRECTOR: [
     ...EMPLOYEE_BASE,
     'leave.approve',
+    'tasks.assign',
     'projects.manage',
     'performance.review',
     'achievements.review',

@@ -1,7 +1,8 @@
 // BuildINT One, Phase 1 schema.
 // Stage 3 (foundation): users & access, organisation, employees, settings, audit log.
 // Stage 4: attendance, attendance corrections, leave, holidays, notifications.
-// Tasks, projects, KPI, achievements, onboarding and MIS tables come in later stages.
+// Stage 5: projects, milestones, tasks, comments, attachments, daily updates.
+// KPI, achievements, onboarding and MIS tables come in later stages.
 
 generator client {
   provider = "prisma-client-js"
@@ -49,6 +50,8 @@ model User {
   refreshTokens      RefreshToken[]
   auditLogs          AuditLog[]
   notifications      Notification[]
+  taskComments       TaskComment[]
+  taskAttachments    TaskAttachment[]
 
   @@map("users")
 }
@@ -133,6 +136,11 @@ model Employee {
   leaveBalances      LeaveBalance[]
   leaveRequests      LeaveRequest[]         @relation("LeaveEmployee")
   leaveToApprove     LeaveRequest[]         @relation("LeaveApprover")
+  projectsOwned      Project[]              @relation("ProjectOwner")
+  projectMemberships ProjectMember[]
+  tasksOwned         Task[]                 @relation("TaskOwner")
+  tasksCreated       Task[]                 @relation("TaskCreator")
+  taskUpdates        TaskUpdate[]
 
   @@index([departmentId])
   @@index([reportingManagerId])
@@ -311,4 +319,176 @@ model Notification {
 
   @@index([userId, readAt])
   @@map("notifications")
+}
+
+// ---------------------------------------------------------------------------
+// Stage 5: projects, tasks and daily updates (scope doc sections 2, 5, 6)
+// ---------------------------------------------------------------------------
+
+enum ProjectStatus {
+  PLANNED
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum TaskStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  BLOCKED
+  SUBMITTED
+  COMPLETED
+  CANCELLED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum UpdateReview {
+  PENDING
+  ACCEPTED
+  CLARIFICATION
+}
+
+model Project {
+  id          String          @id @default(uuid())
+  code        String          @unique
+  name        String
+  client      String?
+  description String?
+  ownerId     String?         @map("owner_id")
+  startDate   DateTime?       @db.Date @map("start_date")
+  endDate     DateTime?       @db.Date @map("end_date")
+  status      ProjectStatus   @default(PLANNED)
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+  owner       Employee?       @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  members     ProjectMember[]
+  milestones  Milestone[]
+  tasks       Task[]
+
+  @@map("projects")
+}
+
+model ProjectMember {
+  projectId  String   @map("project_id")
+  employeeId String   @map("employee_id")
+  role       String?
+  addedAt    DateTime @default(now()) @map("added_at")
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, employeeId])
+  @@map("project_members")
+}
+
+model Milestone {
+  id          String    @id @default(uuid())
+  projectId   String    @map("project_id")
+  title       String
+  dueDate     DateTime? @db.Date @map("due_date")
+  completedAt DateTime? @map("completed_at")
+  sortOrder   Int       @default(0) @map("sort_order")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks       Task[]
+
+  @@index([projectId])
+  @@map("milestones")
+}
+
+model Task {
+  id                 String           @id @default(uuid())
+  number             Int              @unique @default(autoincrement())
+  title              String
+  description        String?
+  projectId          String?          @map("project_id")
+  milestoneId        String?          @map("milestone_id")
+  ownerId            String           @map("owner_id")
+  createdById        String?          @map("created_by_id")
+  priority           TaskPriority     @default(MEDIUM)
+  status             TaskStatus       @default(NOT_STARTED)
+  progress           Int              @default(0)
+  startDate          DateTime?        @db.Date @map("start_date")
+  dueDate            DateTime?        @db.Date @map("due_date")
+  completedAt        DateTime?        @map("completed_at")
+  lastOverdueAlertOn DateTime?        @db.Date @map("last_overdue_alert_on")
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @updatedAt @map("updated_at")
+  project            Project?         @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  milestone          Milestone?       @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+  owner              Employee         @relation("TaskOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  createdBy          Employee?        @relation("TaskCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  comments           TaskComment[]
+  attachments        TaskAttachment[]
+  updates            TaskUpdate[]
+
+  @@index([ownerId, status])
+  @@index([projectId])
+  @@index([dueDate])
+  @@map("tasks")
+}
+
+model TaskComment {
+  id        String   @id @default(uuid())
+  taskId    String   @map("task_id")
+  authorId  String   @map("author_id")
+  body      String
+  createdAt DateTime @default(now()) @map("created_at")
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+  @@map("task_comments")
+}
+
+/// A link, or a file stored by the API (local disk now; object storage later).
+model TaskAttachment {
+  id           String   @id @default(uuid())
+  taskId       String   @map("task_id")
+  uploadedById String   @map("uploaded_by_id")
+  name         String
+  url          String?
+  storageKey   String?  @map("storage_key")
+  mimeType     String?  @map("mime_type")
+  sizeBytes    Int?     @map("size_bytes")
+  createdAt    DateTime @default(now()) @map("created_at")
+  task         Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  uploadedBy   User     @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+  @@map("task_attachments")
+}
+
+/// One daily progress update per task per employee per day (scope doc section 6).
+model TaskUpdate {
+  id           String       @id @default(uuid())
+  taskId       String       @map("task_id")
+  employeeId   String       @map("employee_id")
+  date         DateTime     @db.Date
+  workDone     String       @map("work_done")
+  nextSteps    String?      @map("next_steps")
+  blockers     String?
+  status       TaskStatus
+  progress     Int?
+  hoursSpent   Decimal?     @db.Decimal(4, 1) @map("hours_spent")
+  link         String?
+  review       UpdateReview @default(PENDING)
+  reviewNote   String?      @map("review_note")
+  reviewedById String?      @map("reviewed_by_id")
+  reviewedAt   DateTime?    @map("reviewed_at")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+  task         Task         @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, employeeId, date])
+  @@index([employeeId, date])
+  @@index([review])
+  @@map("task_updates")
 }
