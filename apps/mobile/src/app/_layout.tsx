@@ -2,6 +2,9 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../lib/auth';
+import { colors } from '../lib/theme';
+
+const detailHeader = { headerShown: true, headerStyle: { backgroundColor: colors.brandDark }, headerTintColor: '#fff' } as const;
 
 function RootStack() {
   const { user, ready } = useAuth();
@@ -18,6 +21,9 @@ function RootStack() {
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="change-password" options={{ headerShown: true, title: 'Change password', presentation: 'modal' }} />
+        <Stack.Screen name="task/[id]" options={{ ...detailHeader, title: 'Task' }} />
+        <Stack.Screen name="projects" options={{ ...detailHeader, title: 'My projects' }} />
+        <Stack.Screen name="project/[id]" options={{ ...detailHeader, title: 'Project' }} />
       </Stack.Protected>
     </Stack>
   );

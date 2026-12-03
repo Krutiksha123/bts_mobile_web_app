@@ -24,7 +24,12 @@ Each one can be changed later without rework; most are editable under **Settings
 | 11e | Day status | Present = 8h or more between check-in and check-out; Half day = 4h or more; under 4h = Short hours. Late = check-in after shift start plus grace. | HR |
 | 11f | Corrections | Employees can ask for corrections up to 30 days back. The reporting manager (or HR) approves; the record then shows it was corrected, and the change is in the audit log. | HR |
 | 11g | Check-in reminder | At 10:00 on working days, employees who have not checked in and are not on leave get an in-app reminder (once a day). Push and email come in a later stage. | HR |
-| 12 | Daily update cut-off | 19:00 reminder. | Team Leaders |
+| 12 | Daily update cut-off | 19:00 reminder on working days, to people with an in-progress or blocked task and no update today (skips full-day leave). Once a day. | Team Leaders |
+| 12a | Task ownership | One owner per task. Team Leaders, HODs and Directors assign within their own team; anyone can create a task for themselves. The owner can set any status up to Completed (as in the scope doc); only the assigner or a manager can cancel or edit the task. | Team Leaders |
+| 12b | Daily updates | One update per task per day; posting again the same day replaces it and resets its review. The assigner, the project owner or the owner's manager reviews (Accept, or Ask to clarify with a note). | Team Leaders |
+| 12c | Projects | HODs and Directors create projects; Team Leaders cannot. Project progress = completed tasks / all tasks except cancelled. Task visibility stays strict: project members see their own tasks, not everyone's, unless the task is in their scope. | Director |
+| 12d | Overdue alerts | Open tasks past their due date alert the owner and the assigner once per working day. | Team Leaders |
+| 12e | Attachments | Files up to 10 MB are stored on the API server's disk (`UPLOAD_DIR`). Move to object storage (e.g. S3) before going live. On the mobile app, files are listed but open from the web portal. | System Admin |
 | 13 | Director report times | Daily 09:00, weekly Monday 09:00, monthly on the 1st 09:00. | Director |
 
 ## Still open (not assumed yet)

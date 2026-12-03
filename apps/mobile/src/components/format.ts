@@ -19,3 +19,14 @@ export const DAY_COLORS: Partial<Record<DayStatus, string>> = {
 export const dayLabel = (s: DayStatus) => DAY_STATUS_LABELS[s];
 
 export const REQUEST_COLORS: Record<RequestStatus, string> = { PENDING: colors.warn, APPROVED: colors.ok, REJECTED: colors.danger, CANCELLED: colors.muted };
+
+export const TASK_COLORS: Record<import('@bts/shared').TaskStatus, string> = {
+  NOT_STARTED: colors.muted, IN_PROGRESS: colors.brand, BLOCKED: colors.danger, SUBMITTED: colors.warn, COMPLETED: colors.ok, CANCELLED: colors.muted,
+};
+export const PRIORITY_COLORS: Record<import('@bts/shared').TaskPriority, string> = {
+  LOW: colors.muted, MEDIUM: colors.brand, HIGH: colors.warn, CRITICAL: colors.danger,
+};
+export const localToday = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
