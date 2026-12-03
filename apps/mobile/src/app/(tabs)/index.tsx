@@ -1,7 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
-import type { LeaveBalanceDto, NotificationDto, TodayAttendance } from '@bts/shared';
+import type { CorrectionDto, LeaveBalanceDto, LeaveRequestDto, NotificationDto, TodayAttendance } from '@bts/shared';
 import { TodayCard } from '../../components/TodayCard';
 import { Card, s } from '../../components/ui';
 import { useApi } from '../../lib/useApi';
@@ -20,15 +20,30 @@ export default function Home() {
   const today = useApi<TodayAttendance>('/attendance/today');
   const balances = useApi<LeaveBalanceDto[]>('/leave/balances/me');
   const notes = useApi<{ items: NotificationDto[]; unreadCount: number }>('/notifications');
-  const reload = () => { today.reload(); balances.reload(); notes.reload(); };
+  const p = user?.permissions ?? [];
+  const canLeave = p.includes('leave.approve') || p.includes('leave.manage');
+  const canAtt = p.includes('attendance.review') || p.includes('attendance.manage');
+  const pendingLeave = useApi<LeaveRequestDto[]>(canLeave ? '/leave/requests?view=approvals&status=PENDING' : null);
+  const pendingCorr = useApi<CorrectionDto[]>(canAtt ? '/attendance/corrections?view=review&status=PENDING' : null);
+  const waiting = (pendingLeave.data?.length ?? 0) + (pendingCorr.data?.length ?? 0);
+  const reload = () => { today.reload(); balances.reload(); notes.reload(); pendingLeave.reload(); pendingCorr.reload(); };
   // Refresh when returning to Home from another tab.
-  useFocusEffect(useCallback(() => { today.reload(); balances.reload(); notes.reload(); }, [today.reload, balances.reload, notes.reload]));
+  useFocusEffect(useCallback(() => {
+    today.reload(); balances.reload(); notes.reload(); pendingLeave.reload(); pendingCorr.reload();
+  }, [today.reload, balances.reload, notes.reload, pendingLeave.reload, pendingCorr.reload]));
   const hour = new Date().getHours();
   const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.content} refreshControl={<RefreshControl refreshing={today.loading} onRefresh={reload} />}>
       <Text style={s.h1}>{greet}, {user!.fullName.split(' ')[0]}</Text>
       <TodayCard today={today.data} onChange={today.reload} />
+      {waiting > 0 && (
+        <Pressable onPress={() => router.navigate('/approvals')} style={[s.card, { backgroundColor: '#eef4fd', borderColor: '#cfe0fa' }]}>
+          <Text style={{ fontWeight: '600', color: colors.brand }}>
+            {waiting} request{waiting === 1 ? '' : 's'} waiting for your approval ›
+          </Text>
+        </Pressable>
+      )}
       <Card title="Quick links">
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {QUICK.map((q) => (

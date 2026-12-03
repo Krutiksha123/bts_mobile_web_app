@@ -30,7 +30,6 @@ Each one can be changed later without rework; most are editable under **Settings
 ## Still open (not assumed yet)
 
 - KPI calculation and weighting rules (scope section 8 says these must be agreed before development).
-- Whether Team Leaders and HODs should approve leave and review corrections on the mobile app. Today they do this in the web portal; the mobile app covers the employee's own attendance and leave.
 - Overtime and weekend work rules (check-in on a week off or holiday is recorded but has no special treatment yet).
 - iOS release (Expo supports it with little extra work).
 - Hosting provider and data location (India's DPDP Act), and the email provider for notifications and reports.
