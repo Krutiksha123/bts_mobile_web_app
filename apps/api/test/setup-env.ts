@@ -1,3 +1,4 @@
+process.env.JOBS_ENABLED = 'false';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 // Minimal .env loader so e2e tests use the same settings as the dev server.

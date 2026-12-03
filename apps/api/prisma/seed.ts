@@ -27,6 +27,20 @@ const DESIGNATIONS = [
   { title: 'Director', level: 8 },
 ];
 
+const LEAVE_TYPES = [
+  { code: 'CL', name: 'Casual Leave', annualQuota: 12, carryForward: 0 },
+  { code: 'SL', name: 'Sick Leave', annualQuota: 6, carryForward: 0 },
+  { code: 'EL', name: 'Earned Leave', annualQuota: 15, carryForward: 30 },
+  { code: 'LOP', name: 'Loss of Pay', annualQuota: null, carryForward: 0, isPaid: false },
+];
+
+const NATIONAL_HOLIDAYS = [
+  { md: '01-26', name: 'Republic Day' },
+  { md: '08-15', name: 'Independence Day' },
+  { md: '10-02', name: 'Gandhi Jayanti' },
+  { md: '12-25', name: 'Christmas' },
+];
+
 async function upsertUser(email: string, password: string, roles: Role[], mustChange: boolean) {
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) return existing;
@@ -48,6 +62,18 @@ async function main() {
 
   for (const d of DEPARTMENTS) await prisma.department.upsert({ where: { code: d.code }, update: {}, create: d });
   for (const d of DESIGNATIONS) await prisma.designation.upsert({ where: { title: d.title }, update: {}, create: d });
+
+  // ASSUMPTION: typical Indian private-company leave policy. HR can change these in the portal.
+  for (const t of LEAVE_TYPES) await prisma.leaveType.upsert({ where: { code: t.code }, update: {}, create: t });
+
+  // Fixed-date national holidays only. HR adds the rest of the company calendar in the portal.
+  const year = new Date().getUTCFullYear();
+  for (const y of [year, year + 1]) {
+    for (const h of NATIONAL_HOLIDAYS) {
+      const date = new Date(`${y}-${h.md}T00:00:00.000Z`);
+      await prisma.holiday.upsert({ where: { date }, update: {}, create: { date, name: h.name } });
+    }
+  }
 
   if (process.env.SEED_DEMO !== 'true') return;
 

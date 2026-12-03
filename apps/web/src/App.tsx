@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import type { Permission } from '@bts/shared';
 import { useAuth } from './auth/AuthContext';
 import { Layout } from './components/Layout';
+import { AttendancePage } from './pages/AttendancePage';
 import { AuditPage } from './pages/AuditPage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
 import { ComingSoon } from './pages/ComingSoon';
@@ -9,6 +10,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { EmployeeDetailPage } from './pages/EmployeeDetailPage';
 import { EmployeeFormPage } from './pages/EmployeeFormPage';
 import { EmployeesPage } from './pages/EmployeesPage';
+import { LeavePage } from './pages/LeavePage';
 import { LoginPage } from './pages/LoginPage';
 import { OrgPage } from './pages/OrgPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -45,7 +47,8 @@ export default function App() {
         <Route path="settings" element={<SettingsPage />} />
         <Route path="audit" element={<Guard perm="audit.read"><AuditPage /></Guard>} />
         <Route path="account/password" element={<ChangePasswordPage />} />
-        <Route path="attendance" element={<ComingSoon title="Attendance & Leave" stage="Stage 4 (weeks 6-7)" />} />
+        <Route path="attendance" element={<AttendancePage />} />
+        <Route path="leave" element={<LeavePage />} />
         <Route path="tasks" element={<ComingSoon title="Tasks" stage="Stage 5 (weeks 8-9)" />} />
         <Route path="projects" element={<ComingSoon title="Projects" stage="Stage 5 (weeks 8-9)" />} />
         <Route path="kpi" element={<ComingSoon title="KPI & Performance" stage="Stage 6 (weeks 10-11)" />} />

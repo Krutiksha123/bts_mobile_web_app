@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, Module, Param, Put } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Global, Module, Param, Put } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Prisma } from '@prisma/client';
 import { AuditService } from '../audit/audit.service';
@@ -6,12 +6,17 @@ import { CurrentUser, RequirePermissions } from '../common/decorators';
 import type { RequestUser } from '../common/request-user';
 import { PrismaService } from '../prisma/prisma.service';
 import { POLICY_DEFAULTS, type PolicyKey } from './policy-defaults';
+import { SettingsService } from './settings.service';
 
 @ApiTags('settings')
 @ApiBearerAuth()
 @Controller('settings')
 class SettingsController {
-  constructor(private readonly prisma: PrismaService, private readonly audit: AuditService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+    private readonly settings: SettingsService,
+  ) {}
 
   /** All settings, with stored values overriding the defaults. */
   @Get()
@@ -35,10 +40,12 @@ class SettingsController {
       create: { key, value, updatedBy: u.userId },
       update: { value, updatedBy: u.userId },
     });
+    this.settings.invalidate(key);
     await this.audit.log({ actorId: u.userId, action: 'setting.update', entity: 'setting', entityId: key as PolicyKey, before: before?.value ?? POLICY_DEFAULTS[key as PolicyKey], after: value });
     return saved;
   }
 }
 
-@Module({ controllers: [SettingsController] })
+@Global()
+@Module({ controllers: [SettingsController], providers: [SettingsService], exports: [SettingsService] })
 export class SettingsModule {}

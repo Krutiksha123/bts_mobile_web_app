@@ -15,15 +15,23 @@ Each one can be changed later without rework; most are editable under **Settings
 | 7 | Time zone and week | Asia/Kolkata, Saturday and Sunday off. | HR |
 | 8 | Shift | 09:30-18:30, 15 minutes grace, 4h half day, 8h full day. | HR |
 | 9 | Attendance capture | No GPS, no selfie (off until a privacy policy is approved, per scope sections 7 and 13). Work from home allowed. | Director + HR |
-| 10 | Leave types | CL 12, SL 6, EL 15 (carry forward up to 30), Loss of Pay. Half days allowed. | HR |
-| 11 | Leave approval | Single level: the reporting manager. Escalates after 48 hours. | HR |
+| 10 | Leave types | CL 12, SL 6, EL 15 (carry forward up to 30), Loss of Pay (unlimited, unpaid). Half days allowed. Editable under Leave > Leave types & holidays. | HR |
+| 11 | Leave approval | Single level: the reporting manager (HR if the employee has none). HR can also decide any request. After 48 hours pending, it moves once to the approver's own manager (or HR). | HR |
+| 11a | First-year leave | Quota is pro-rated by joining month (e.g. joining in July gives half). Carry-forward is calculated when the new year's balance is first used. | HR |
+| 11b | Back-dated leave | Leave can be applied up to 30 days in the past (e.g. sick leave). Leave cannot cross a year boundary; split it into two requests. | HR |
+| 11c | Cancelling leave | Employees can cancel pending leave, and approved leave that has not started. Started leave needs HR. | HR |
+| 11d | Holidays | Only fixed-date national holidays are seeded (26 Jan, 15 Aug, 2 Oct, 25 Dec). HR adds the rest of the company calendar. | HR |
+| 11e | Day status | Present = 8h or more between check-in and check-out; Half day = 4h or more; under 4h = Short hours. Late = check-in after shift start plus grace. | HR |
+| 11f | Corrections | Employees can ask for corrections up to 30 days back. The reporting manager (or HR) approves; the record then shows it was corrected, and the change is in the audit log. | HR |
+| 11g | Check-in reminder | At 10:00 on working days, employees who have not checked in and are not on leave get an in-app reminder (once a day). Push and email come in a later stage. | HR |
 | 12 | Daily update cut-off | 19:00 reminder. | Team Leaders |
 | 13 | Director report times | Daily 09:00, weekly Monday 09:00, monthly on the 1st 09:00. | Director |
 
 ## Still open (not assumed yet)
 
 - KPI calculation and weighting rules (scope section 8 says these must be agreed before development).
-- Whether Team Leaders and HODs should approve leave and review updates on the mobile app, not only the web portal.
+- Whether Team Leaders and HODs should approve leave and review corrections on the mobile app. Today they do this in the web portal; the mobile app covers the employee's own attendance and leave.
+- Overtime and weekend work rules (check-in on a week off or holiday is recorded but has no special treatment yet).
 - iOS release (Expo supports it with little extra work).
 - Hosting provider and data location (India's DPDP Act), and the email provider for notifications and reports.
 - Who owns "Announcements" on the mobile Home screen (no module in the scope covers them).

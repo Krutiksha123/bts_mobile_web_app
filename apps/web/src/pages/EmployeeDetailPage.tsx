@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
-import { ROLE_LABELS, type EmployeeDto } from '@bts/shared';
+import { ROLE_LABELS, type AttendanceMonth, type EmployeeDto, type LeaveBalanceDto } from '@bts/shared';
 import { http } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
+import { MonthTable } from './AttendancePage';
+import { Balances } from './LeavePage';
 
 export function EmployeeDetailPage() {
   const { id } = useParams();
@@ -12,6 +14,19 @@ export function EmployeeDetailPage() {
   const reports = useQuery({
     queryKey: ['employee', id, 'reports'],
     queryFn: () => http.get<EmployeeDto[]>(`/employees/${id}/direct-reports`),
+  });
+  const isSelfId = id === user!.employeeId;
+  const canAttendance = can('attendance.review') || can('attendance.manage');
+  const canLeave = can('leave.approve') || can('leave.manage');
+  const attendance = useQuery({
+    queryKey: ['attendance', 'employee', id],
+    queryFn: () => http.get<AttendanceMonth>(isSelfId ? '/attendance/me' : `/attendance/employees/${id}`),
+    enabled: isSelfId || canAttendance,
+  });
+  const balances = useQuery({
+    queryKey: ['leave', 'balances', id],
+    queryFn: () => http.get<LeaveBalanceDto[]>(isSelfId ? '/leave/balances/me' : `/leave/balances/${id}`),
+    enabled: isSelfId || canLeave,
   });
   const setStatus = useMutation({
     mutationFn: (status: 'ACTIVE' | 'INACTIVE') => http.patch<EmployeeDto>(`/employees/${id}/status`, { status }),
@@ -66,6 +81,18 @@ export function EmployeeDetailPage() {
           {field('Roles', e.roles.map((r) => ROLE_LABELS[r]).join(', '))}
         </div>
       </div>
+      {balances.data && (
+        <>
+          <h3>Leave balance</h3>
+          <Balances balances={balances.data} />
+        </>
+      )}
+      {attendance.data && (
+        <>
+          <h3>Attendance this month</h3>
+          <MonthTable data={attendance.data} />
+        </>
+      )}
       {!!reports.data?.length && (
         <div className="card">
           <h3>Direct reports ({reports.data.length})</h3>

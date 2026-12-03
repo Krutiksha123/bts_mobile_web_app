@@ -1,11 +1,13 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { ROLE_LABELS, type Permission } from '@bts/shared';
 import { useAuth } from '../auth/AuthContext';
+import { NotificationBell } from './NotificationBell';
 
 const NAV: { to: string; label: string; perm?: Permission; soon?: boolean }[] = [
   { to: '/', label: 'Dashboard' },
   { to: '/employees', label: 'Employees', perm: 'employees.read' },
-  { to: '/attendance', label: 'Attendance & Leave', soon: true },
+  { to: '/attendance', label: 'Attendance' },
+  { to: '/leave', label: 'Leave' },
   { to: '/tasks', label: 'Tasks', soon: true },
   { to: '/projects', label: 'Projects', soon: true },
   { to: '/kpi', label: 'KPI & Performance', soon: true },
@@ -37,6 +39,7 @@ export function Layout() {
         <header className="topbar">
           <div />
           <div className="who">
+            <NotificationBell />
             <div>
               <strong>{user!.fullName}</strong>
               <small>{user!.roles.filter((r) => r !== 'EMPLOYEE' || user!.roles.length === 1).map((r) => ROLE_LABELS[r]).join(', ')}</small>
