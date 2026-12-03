@@ -79,7 +79,12 @@ describe('BuildINT One foundation (e2e)', () => {
       expect(await codes('tl')).toEqual(['BI-0004', 'BI-0005', 'BI-0006']);
     });
     it('HOD sees their department and reports', async () => {
-      expect(await codes('hod')).toEqual(['BI-0003', 'BI-0004', 'BI-0005', 'BI-0006']);
+      // Other Engineering staff may exist in a dev database, so check inclusion and exclusion.
+      const seen = await codes('hod');
+      expect(seen).toEqual(expect.arrayContaining(['BI-0003', 'BI-0004', 'BI-0005', 'BI-0006']));
+      expect(seen).not.toContain('BI-0001');
+      expect(seen).not.toContain('BI-0002');
+      expect(seen).not.toContain('BI-0007');
     });
     it('director sees the whole company', async () => {
       expect((await codes('director')).length).toBeGreaterThanOrEqual(7);
