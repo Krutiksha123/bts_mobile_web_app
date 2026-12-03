@@ -12,13 +12,13 @@ One codebase with three apps that share the same types and role rules.
 
 ## Build status
 
-The scope document's development plan has 8 stages. This branch delivers **Stage 3: Foundation**.
+The scope document's development plan has 8 stages. Stages 3 and 4 are done.
 
 | Stage | Status |
 |-------|--------|
 | 3. Foundation: database, login, roles, employee master, basic admin | Done |
-| 4. Attendance and leave | Next |
-| 5. Tasks, daily updates, projects | Planned |
+| 4. Attendance and leave | Done |
+| 5. Tasks, daily updates, projects | Next |
 | 6. KPI, performance, achievements, onboarding | Planned |
 | 7. MIS dashboard and scheduled Director reports | Planned |
 | 8. Testing and pilot | Planned |
@@ -32,7 +32,10 @@ The scope document's development plan has 8 stages. This branch delivers **Stage
 - **Users and roles** (System Admin): change roles, disable accounts, reset passwords.
 - **Settings**: company policies, with assumed defaults clearly marked (see [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md)).
 - **Audit log** of every change to employees, users, departments and settings.
-- **Mobile app**: sign in, first-time password, Home, Profile, and placeholder tabs for Attendance, Leave and My Tasks.
+- **Attendance**: check-in and check-out (with work mode), late and half-day detection in company time (Asia/Kolkata by default), monthly view with attendance %, team register for managers, correction requests with manager approval.
+- **Leave**: leave types and quotas, yearly balances (pro-rated for new joiners, carry-forward), apply with half days, balance and overlap checks, weekends and holidays excluded, approve/reject by the reporting manager or HR, cancel with balance restored, team leave calendar, company holidays, HR balance adjustments.
+- **Automation**: in-app notifications for requests and decisions, daily check-in reminder, escalation of leave pending over 48 hours (runs every 10 minutes inside the API; `JOBS_ENABLED=false` turns it off).
+- **Mobile app**: sign in, first-time password, Home (today's attendance, balances, reminders), Attendance (check-in/out, month history, corrections), Leave (balances, apply, cancel, holidays), Profile. My Tasks is a placeholder.
 - **API docs** (Swagger) at `/api/docs`.
 
 ## Run it locally

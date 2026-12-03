@@ -1,6 +1,10 @@
-import { router } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
+import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import type { LeaveBalanceDto, NotificationDto, TodayAttendance } from '@bts/shared';
+import { TodayCard } from '../../components/TodayCard';
 import { Card, s } from '../../components/ui';
+import { useApi } from '../../lib/useApi';
 import { useAuth } from '../../lib/auth';
 import { colors } from '../../lib/theme';
 
@@ -13,14 +17,18 @@ const QUICK = [
 
 export default function Home() {
   const { user } = useAuth();
+  const today = useApi<TodayAttendance>('/attendance/today');
+  const balances = useApi<LeaveBalanceDto[]>('/leave/balances/me');
+  const notes = useApi<{ items: NotificationDto[]; unreadCount: number }>('/notifications');
+  const reload = () => { today.reload(); balances.reload(); notes.reload(); };
+  // Refresh when returning to Home from another tab.
+  useFocusEffect(useCallback(() => { today.reload(); balances.reload(); notes.reload(); }, [today.reload, balances.reload, notes.reload]));
   const hour = new Date().getHours();
   const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   return (
-    <ScrollView style={s.screen} contentContainerStyle={s.content}>
+    <ScrollView style={s.screen} contentContainerStyle={s.content} refreshControl={<RefreshControl refreshing={today.loading} onRefresh={reload} />}>
       <Text style={s.h1}>{greet}, {user!.fullName.split(' ')[0]}</Text>
-      <Card title="Today's attendance">
-        <Text style={s.muted}>Check-in and check-out arrive in the next release.</Text>
-      </Card>
+      <TodayCard today={today.data} onChange={today.reload} />
       <Card title="Quick links">
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {QUICK.map((q) => (
@@ -30,8 +38,26 @@ export default function Home() {
           ))}
         </View>
       </Card>
-      <Card title="Pending tasks & reminders">
-        <Text style={s.muted}>Your assigned tasks and reminders will show here.</Text>
+      {!!balances.data?.length && (
+        <Card title="Leave balance">
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            {balances.data.filter((b) => !b.leaveType.unlimited).map((b) => (
+              <View key={b.leaveType.id} style={{ alignItems: 'center' }}>
+                <Text style={{ fontSize: 20, fontWeight: '700' }}>{b.available}</Text>
+                <Text style={[s.muted, { fontSize: 12 }]}>{b.leaveType.code}</Text>
+              </View>
+            ))}
+          </View>
+        </Card>
+      )}
+      <Card title="Reminders & updates">
+        {!notes.data?.items.length && <Text style={s.muted}>You're all caught up.</Text>}
+        {notes.data?.items.slice(0, 5).map((n) => (
+          <View key={n.id} style={{ paddingVertical: 6 }}>
+            <Text style={{ fontWeight: n.readAt ? '400' : '600' }}>{n.title}</Text>
+            {n.body && <Text style={[s.muted, { fontSize: 13 }]}>{n.body}</Text>}
+          </View>
+        ))}
       </Card>
       <Card title="Announcements">
         <Text style={s.muted}>No announcements yet.</Text>

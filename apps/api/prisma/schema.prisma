@@ -1,7 +1,7 @@
-// BuildINT One, Phase 1 foundation schema.
-// Covers scope doc section 11 data groups "Users & access", "Organization",
-// "Employees" and the audit log. Attendance, leave, tasks, projects, KPI,
-// achievements, onboarding and MIS tables are added in later stages.
+// BuildINT One, Phase 1 schema.
+// Stage 3 (foundation): users & access, organisation, employees, settings, audit log.
+// Stage 4: attendance, attendance corrections, leave, holidays, notifications.
+// Tasks, projects, KPI, achievements, onboarding and MIS tables come in later stages.
 
 generator client {
   provider = "prisma-client-js"
@@ -48,6 +48,7 @@ model User {
   employee           Employee?
   refreshTokens      RefreshToken[]
   auditLogs          AuditLog[]
+  notifications      Notification[]
 
   @@map("users")
 }
@@ -126,6 +127,12 @@ model Employee {
   reportingManager   Employee?        @relation("ReportingLine", fields: [reportingManagerId], references: [id], onDelete: SetNull)
   directReports      Employee[]       @relation("ReportingLine")
   headOfDepartments  Department[]     @relation("DepartmentHead")
+  attendance         AttendanceRecord[]
+  corrections        AttendanceCorrection[] @relation("CorrectionEmployee")
+  correctionsToReview AttendanceCorrection[] @relation("CorrectionReviewer")
+  leaveBalances      LeaveBalance[]
+  leaveRequests      LeaveRequest[]         @relation("LeaveEmployee")
+  leaveToApprove     LeaveRequest[]         @relation("LeaveApprover")
 
   @@index([departmentId])
   @@index([reportingManagerId])
@@ -159,4 +166,149 @@ model AuditLog {
   @@index([entity, entityId])
   @@index([createdAt])
   @@map("audit_logs")
+}
+
+// ---------------------------------------------------------------------------
+// Stage 4: attendance and leave (scope doc sections 2, 5, 7)
+// ---------------------------------------------------------------------------
+
+enum AttendanceSource {
+  APP
+  WEB
+  CORRECTION
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+/// One row per employee per local calendar day.
+model AttendanceRecord {
+  id            String           @id @default(uuid())
+  employeeId    String           @map("employee_id")
+  date          DateTime         @db.Date
+  checkInAt     DateTime?        @map("check_in_at")
+  checkOutAt    DateTime?        @map("check_out_at")
+  workMode      WorkMode         @default(OFFICE) @map("work_mode")
+  isLate        Boolean          @default(false) @map("is_late")
+  workedMinutes Int?             @map("worked_minutes")
+  source        AttendanceSource @default(APP)
+  note          String?
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+  employee      Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, date])
+  @@index([date])
+  @@map("attendance_records")
+}
+
+model AttendanceCorrection {
+  id                String        @id @default(uuid())
+  employeeId        String        @map("employee_id")
+  date              DateTime      @db.Date
+  requestedCheckIn  String?       @map("requested_check_in") // HH:MM local time
+  requestedCheckOut String?       @map("requested_check_out")
+  reason            String
+  status            RequestStatus @default(PENDING)
+  reviewerId        String?       @map("reviewer_id")
+  reviewedById      String?       @map("reviewed_by_id") // user who decided
+  reviewedAt        DateTime?     @map("reviewed_at")
+  reviewNote        String?       @map("review_note")
+  createdAt         DateTime      @default(now()) @map("created_at")
+  employee          Employee      @relation("CorrectionEmployee", fields: [employeeId], references: [id], onDelete: Cascade)
+  reviewer          Employee?     @relation("CorrectionReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@index([employeeId, date])
+  @@index([reviewerId, status])
+  @@map("attendance_corrections")
+}
+
+model Holiday {
+  id        String   @id @default(uuid())
+  date      DateTime @unique @db.Date
+  name      String
+  optional  Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("holidays")
+}
+
+model LeaveType {
+  id            String         @id @default(uuid())
+  code          String         @unique
+  name          String
+  annualQuota   Decimal?       @db.Decimal(5, 1) @map("annual_quota") // null = unlimited (e.g. loss of pay)
+  carryForward  Decimal        @default(0) @db.Decimal(5, 1) @map("carry_forward") // max days carried into next year
+  isPaid        Boolean        @default(true) @map("is_paid")
+  allowHalfDay  Boolean        @default(true) @map("allow_half_day")
+  isActive      Boolean        @default(true) @map("is_active")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  balances      LeaveBalance[]
+  requests      LeaveRequest[]
+
+  @@map("leave_types")
+}
+
+model LeaveBalance {
+  id            String    @id @default(uuid())
+  employeeId    String    @map("employee_id")
+  leaveTypeId   String    @map("leave_type_id")
+  year          Int
+  allocated     Decimal   @db.Decimal(5, 1)
+  carriedIn     Decimal   @default(0) @db.Decimal(5, 1) @map("carried_in")
+  adjustment    Decimal   @default(0) @db.Decimal(5, 1)
+  used          Decimal   @default(0) @db.Decimal(5, 1)
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  employee      Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveType     LeaveType @relation(fields: [leaveTypeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, leaveTypeId, year])
+  @@map("leave_balances")
+}
+
+model LeaveRequest {
+  id           String        @id @default(uuid())
+  employeeId   String        @map("employee_id")
+  leaveTypeId  String        @map("leave_type_id")
+  startDate    DateTime      @db.Date @map("start_date")
+  endDate      DateTime      @db.Date @map("end_date")
+  halfDay      Boolean       @default(false) @map("half_day") // only for single-day requests
+  days         Decimal       @db.Decimal(5, 1)
+  reason       String
+  status       RequestStatus @default(PENDING)
+  approverId   String?       @map("approver_id")
+  decidedById  String?       @map("decided_by_id") // user who decided
+  decidedAt    DateTime?     @map("decided_at")
+  decisionNote String?       @map("decision_note")
+  escalatedAt  DateTime?     @map("escalated_at")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  employee     Employee      @relation("LeaveEmployee", fields: [employeeId], references: [id], onDelete: Cascade)
+  approver     Employee?     @relation("LeaveApprover", fields: [approverId], references: [id], onDelete: SetNull)
+  leaveType    LeaveType     @relation(fields: [leaveTypeId], references: [id])
+
+  @@index([employeeId, startDate])
+  @@index([approverId, status])
+  @@map("leave_requests")
+}
+
+/// In-app notifications. Push (FCM) and email delivery are added in a later stage.
+model Notification {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  type      String
+  title     String
+  body      String?
+  link      String?
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@map("notifications")
 }

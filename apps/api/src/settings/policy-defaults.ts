@@ -19,13 +19,9 @@ export const POLICY_DEFAULTS = {
   'leave.approvalChain': ['REPORTING_MANAGER'], // ASSUMPTION: single-level approval by reporting manager
   'leave.escalateAfterHours': 48,
   'leave.allowHalfDay': true,
-  'leave.types': [
-    // ASSUMPTION: typical Indian private-company defaults; HR to confirm
-    { code: 'CL', name: 'Casual Leave', annualQuota: 12, carryForward: 0 },
-    { code: 'SL', name: 'Sick Leave', annualQuota: 6, carryForward: 0 },
-    { code: 'EL', name: 'Earned Leave', annualQuota: 15, carryForward: 30 },
-    { code: 'LOP', name: 'Loss of Pay', annualQuota: null, carryForward: 0 },
-  ],
+  // Leave types and quotas live in the leave_types table (seeded with CL 12, SL 6, EL 15, LOP).
+  // ASSUMPTION: first-year quota is pro-rated by joining month.
+  'leave.prorateFirstYear': true,
   'tasks.dailyUpdateCutoff': '19:00',
   'reports.schedule': { daily: '09:00', weekly: 'MON 09:00', monthly: '1 09:00' },
 } as const;
