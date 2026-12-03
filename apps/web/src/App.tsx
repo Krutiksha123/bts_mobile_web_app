@@ -1,0 +1,58 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import type { Permission } from '@bts/shared';
+import { useAuth } from './auth/AuthContext';
+import { Layout } from './components/Layout';
+import { AuditPage } from './pages/AuditPage';
+import { ChangePasswordPage } from './pages/ChangePasswordPage';
+import { ComingSoon } from './pages/ComingSoon';
+import { DashboardPage } from './pages/DashboardPage';
+import { EmployeeDetailPage } from './pages/EmployeeDetailPage';
+import { EmployeeFormPage } from './pages/EmployeeFormPage';
+import { EmployeesPage } from './pages/EmployeesPage';
+import { LoginPage } from './pages/LoginPage';
+import { OrgPage } from './pages/OrgPage';
+import { SettingsPage } from './pages/SettingsPage';
+import { UsersPage } from './pages/UsersPage';
+
+function Guard({ perm, children }: { perm?: Permission; children: React.JSX.Element }) {
+  const { can } = useAuth();
+  if (perm && !can(perm)) return <div className="card">You do not have access to this page.</div>;
+  return children;
+}
+
+export default function App() {
+  const { user, loading } = useAuth();
+  if (loading) return <div className="center">Loading…</div>;
+  if (!user) {
+    return (
+      <Routes>
+        <Route path="*" element={<LoginPage />} />
+      </Routes>
+    );
+  }
+  if (user.mustChangePassword) return <ChangePasswordPage forced />;
+
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<DashboardPage />} />
+        <Route path="employees" element={<Guard perm="employees.read"><EmployeesPage /></Guard>} />
+        <Route path="employees/new" element={<Guard perm="employees.create"><EmployeeFormPage /></Guard>} />
+        <Route path="employees/:id" element={<Guard perm="employees.read"><EmployeeDetailPage /></Guard>} />
+        <Route path="employees/:id/edit" element={<Guard perm="employees.update"><EmployeeFormPage /></Guard>} />
+        <Route path="organisation" element={<Guard perm="org.read"><OrgPage /></Guard>} />
+        <Route path="users" element={<Guard perm="users.manage"><UsersPage /></Guard>} />
+        <Route path="settings" element={<SettingsPage />} />
+        <Route path="audit" element={<Guard perm="audit.read"><AuditPage /></Guard>} />
+        <Route path="account/password" element={<ChangePasswordPage />} />
+        <Route path="attendance" element={<ComingSoon title="Attendance & Leave" stage="Stage 4 (weeks 6-7)" />} />
+        <Route path="tasks" element={<ComingSoon title="Tasks" stage="Stage 5 (weeks 8-9)" />} />
+        <Route path="projects" element={<ComingSoon title="Projects" stage="Stage 5 (weeks 8-9)" />} />
+        <Route path="kpi" element={<ComingSoon title="KPI & Performance" stage="Stage 6 (weeks 10-11)" />} />
+        <Route path="achievements" element={<ComingSoon title="Achievements" stage="Stage 6 (weeks 10-11)" />} />
+        <Route path="reports" element={<ComingSoon title="Reports & MIS" stage="Stage 7 (week 12)" />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  );
+}
