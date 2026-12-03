@@ -35,7 +35,7 @@ The scope document's development plan has 8 stages. Stages 3 and 4 are done.
 - **Attendance**: check-in and check-out (with work mode), late and half-day detection in company time (Asia/Kolkata by default), monthly view with attendance %, team register for managers, correction requests with manager approval.
 - **Leave**: leave types and quotas, yearly balances (pro-rated for new joiners, carry-forward), apply with half days, balance and overlap checks, weekends and holidays excluded, approve/reject by the reporting manager or HR, cancel with balance restored, team leave calendar, company holidays, HR balance adjustments.
 - **Automation**: in-app notifications for requests and decisions, daily check-in reminder, escalation of leave pending over 48 hours (runs every 10 minutes inside the API; `JOBS_ENABLED=false` turns it off).
-- **Mobile app**: sign in, first-time password, Home (today's attendance, balances, reminders), Attendance (check-in/out, month history, corrections), Leave (balances, apply, cancel, holidays), Profile. My Tasks is a placeholder.
+- **Mobile app**: sign in, first-time password, Home (today's attendance, balances, reminders), Attendance (check-in/out, month history, corrections), Leave (balances, apply, cancel, holidays), Profile, and an Approvals tab for Team Leaders, HODs and HR to approve or reject leave and attendance corrections. My Tasks is a placeholder.
 - **API docs** (Swagger) at `/api/docs`.
 
 ## Run it locally
