@@ -18,7 +18,10 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "ai.buildint.one"
+      "package": "ai.buildint.one",
+      "permissions": [
+        "POST_NOTIFICATIONS"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -26,7 +29,13 @@
     "scheme": "buildintone",
     "plugins": [
       "expo-router",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "color": "#0f6bdc"
+        }
+      ]
     ],
     "extra": {
       "apiUrl": "http://10.0.2.2:3000/api/v1"

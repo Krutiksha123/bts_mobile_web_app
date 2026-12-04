@@ -23,6 +23,7 @@ export const POLICY_DEFAULTS = {
   // ASSUMPTION: first-year quota is pro-rated by joining month.
   'leave.prorateFirstYear': true,
   'tasks.dailyUpdateCutoff': '19:00',
+  // Only the starting times for the three default report schedules; after that they are edited under Reports & MIS.
   'reports.schedule': { daily: '09:00', weekly: 'MON 09:00', monthly: '1 09:00' },
 } as const;
 

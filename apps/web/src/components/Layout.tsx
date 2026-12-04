@@ -13,7 +13,7 @@ const NAV: { to: string; label: string; perm?: Permission; soon?: boolean; manag
   { to: '/kpi', label: 'KPI & Performance', perm: 'kpi.read' },
   { to: '/achievements', label: 'Achievements' },
   { to: '/onboarding', label: 'Onboarding', manager: true },
-  { to: '/reports', label: 'Reports & MIS', perm: 'reports.view', soon: true },
+  { to: '/reports', label: 'Reports & MIS', perm: 'reports.view' },
   { to: '/organisation', label: 'Departments', perm: 'org.read' },
   { to: '/users', label: 'Users & Roles', perm: 'users.manage' },
   { to: '/audit', label: 'Audit log', perm: 'audit.read' },

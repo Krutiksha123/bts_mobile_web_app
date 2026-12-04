@@ -12,7 +12,7 @@ One codebase with three apps that share the same types and role rules.
 
 ## Build status
 
-The scope document's development plan has 8 stages. Stages 3 to 6 are done.
+The scope document's development plan has 8 stages. Stages 3 to 7 are done.
 
 | Stage | Status |
 |-------|--------|
@@ -20,8 +20,8 @@ The scope document's development plan has 8 stages. Stages 3 to 6 are done.
 | 4. Attendance and leave | Done |
 | 5. Tasks, daily updates, projects | Done |
 | 6. KPI, performance, achievements, onboarding | Done |
-| 7. MIS dashboard and scheduled Director reports | Next |
-| 8. Testing and pilot | Planned |
+| 7. MIS dashboard and scheduled Director reports | Done |
+| 8. Testing and pilot | Next |
 
 ### What works now
 
@@ -41,13 +41,16 @@ The scope document's development plan has 8 stages. Stages 3 to 6 are done.
 - **Performance reviews**: Team Leaders, HODs and Directors start a review for a period. It shows a "measured from records" panel (KPI score, tasks completed and on time, overdue tasks, daily updates, hours, projects, approved achievements) kept separate from the manager's rating (1 to 5), strengths, areas to improve, feedback and private notes. The employee adds a self-assessment while it is a draft, then reads and acknowledges it once shared. The measured data is frozen when the review is shared.
 - **Achievements**: employees submit their own (manager approves or rejects with a reason); managers can recognise someone in their team directly. Approved achievements appear on a company-wide recognition wall.
 - **Onboarding**: a joining checklist starts automatically for every new employee from an HR-editable template, with items owned by HR, the manager or the employee and due dates counted from the joining date. Employees upload documents and HR verifies them. HR gets a daily alert for overdue items and a notice when a checklist is complete.
-- **Automation**: in-app notifications for requests, decisions, task assignments, status changes, comments and reviews; review due-date reminders to the reviewer; daily check-in reminder; missing daily-update reminder after 19:00; once-a-day overdue task alerts to the owner and assigner; escalation of leave pending over 48 hours (runs every 10 minutes inside the API; `JOBS_ENABLED=false` turns it off).
+- **MIS dashboard** (Reports & MIS): workforce, attendance, leave, tasks, projects, KPI, performance and achievements for any period, with a department filter, charts, and links down to the underlying records. Everyone sees only their own scope (Directors and HR the company, HODs their departments, Team Leaders their team); HR does not see performance reviews. Export to Excel or PDF (HODs, HR, Directors).
+- **Scheduled Director reports**: daily, weekly and monthly schedules with configurable recipients, time, sections and attachments (Excel, PDF). Each recipient gets their own copy built with their own access, by email (with a sign-in link to the full report) and as an in-app and push notification, and can reopen past reports in the app. Directors and System Admins manage schedules and can send one now.
+- **Automation**: in-app notifications for requests, decisions, task assignments, status changes, comments and reviews; review due-date reminders to the reviewer; daily check-in reminder; missing daily-update reminder after 19:00; once-a-day overdue task alerts to the owner and assigner; escalation of leave pending over 48 hours; scheduled MIS reports (runs every 10 minutes inside the API; `JOBS_ENABLED=false` turns it off).
 - **Mobile app**: sign in, first-time password, Home (today's attendance, balances, reminders), Attendance (check-in/out, month history, corrections), Leave (balances, apply, cancel, holidays), Profile, an Approvals tab for Team Leaders, HODs and HR to approve or reject leave and attendance corrections, and My Tasks (open and completed tasks, team tasks for managers, task detail with today's update form, comments and update review, and read-only project views), My KPIs with progress recording, Achievements (recognition wall and adding your own), My reviews (self-assessment and acknowledgement), and the joining checklist on Profile (documents are uploaded on the web portal).
+- **Push notifications** on Android through Firebase Cloud Messaging, for every in-app notification, once Firebase is set up (see [docs/PUSH-AND-EMAIL.md](docs/PUSH-AND-EMAIL.md)).
 - **API docs** (Swagger) at `/api/docs`.
 
 ## Run it locally
 
-Needs Node 22, pnpm 10 and PostgreSQL 16 (or Docker).
+Needs Node 22, pnpm 10 and PostgreSQL 16 (or Docker). Step-by-step setup, APK build and server deployment are in [GETTING-STARTED.md](GETTING-STARTED.md).
 
 ```bash
 pnpm install
@@ -61,6 +64,8 @@ pnpm dev:api      # http://localhost:3000/api/v1  (docs: /api/docs)
 pnpm dev:web      # http://localhost:5173
 pnpm dev:mobile   # Expo; press "a" for the Android emulator
 ```
+
+Email (scheduled reports) and Android push need settings described in [docs/PUSH-AND-EMAIL.md](docs/PUSH-AND-EMAIL.md). Without them the app works and those deliveries are skipped.
 
 For the mobile app on a real phone, set `EXPO_PUBLIC_API_URL` to an address the phone can reach,
 for example `EXPO_PUBLIC_API_URL=http://192.168.1.20:3000/api/v1 pnpm dev:mobile`.

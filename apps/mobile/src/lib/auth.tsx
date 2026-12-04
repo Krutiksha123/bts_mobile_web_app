@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { AuthUser, LoginResponse } from '@bts/shared';
+import { listenForTaps, registerForPush, unregisterPush } from './push';
 import { http, sessionStore } from './api';
 
 type Me = AuthUser & { mustChangePassword: boolean };
@@ -27,6 +28,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // Register for push once someone is signed in; tapping a push opens the matching screen.
+  useEffect(() => {
+    if (user && !user.mustChangePassword) registerForPush();
+  }, [user]);
+  useEffect(() => listenForTaps(), []);
+
   useEffect(() => {
     sessionStore.onLoggedOut(() => setUser(null));
     sessionStore.load().then(reload).finally(() => setReady(true));
@@ -39,6 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async () => {
+    await unregisterPush();
     const s = sessionStore.get();
     if (s) await http.post('/auth/logout', { refreshToken: s.refreshToken }).catch(() => undefined);
     await sessionStore.set(null);

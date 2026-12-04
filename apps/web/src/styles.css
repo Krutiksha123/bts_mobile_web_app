@@ -139,3 +139,16 @@ tr.selected td { background: #eef4fd; }
 .achievements { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
 .achievements .card { margin-bottom: 0; }
 .card.achievement { border-top: 3px solid var(--brand); }
+
+/* Stage 7: MIS */
+.mis-section { margin-bottom: 28px; }
+.mis-section h2 { font-size: 18px; margin: 8px 0 12px; }
+.mis .card h3 { margin-top: 0; font-size: 15px; }
+.stat.link { color: inherit; display: block; }
+.stat.link:hover { border-color: var(--brand); }
+.stat b.warn, .warn { color: var(--warn); }
+.table-wrap { overflow-x: auto; }
+.filters label { margin-bottom: 0; }
+fieldset.checks { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 8px 0; }
+fieldset.checks legend { font-size: 13px; color: var(--muted); padding: 0 4px; }
+details summary { cursor: pointer; color: var(--muted); margin-top: 8px; }

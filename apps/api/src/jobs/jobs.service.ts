@@ -3,6 +3,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { WorkCalendarService } from '../attendance/work-calendar.service';
 import { dateOnly, hhmmToMinutes, localTime } from '../common/time/tz';
 import { LeaveService } from '../leave/leave.service';
+import { ReportsService } from '../mis/reports.service';
 import { OnboardingService } from '../onboarding/onboarding.service';
 import { PerformanceService } from '../performance/performance.service';
 import { NotificationsService } from '../notifications/notifications.module';
@@ -12,7 +13,7 @@ import { SettingsService } from '../settings/settings.service';
 /**
  * Scheduled automation from scope doc sections 7 and 10. Runs inside the API
  * process; set JOBS_ENABLED=false to turn it off (tests do this).
- * A dedicated job queue can replace this when report generation arrives.
+ * A dedicated job queue can replace this if report generation grows heavy.
  */
 @Injectable()
 export class JobsService {
@@ -27,6 +28,7 @@ export class JobsService {
     private readonly notify: NotificationsService,
     private readonly reviews: PerformanceService,
     private readonly onboarding: OnboardingService,
+    private readonly reports: ReportsService,
   ) {}
 
   @Cron(CronExpression.EVERY_10_MINUTES)
@@ -39,9 +41,10 @@ export class JobsService {
       const overdue = await this.overdueTaskAlerts();
       const reviewsDue = await this.reviews.dueReminders();
       const onboarding = await this.onboarding.overdueAlerts();
-      if (sent || escalated || updates || overdue || reviewsDue || onboarding) {
+      const reports = await this.reports.runDue();
+      if (sent || escalated || updates || overdue || reviewsDue || onboarding || reports) {
         this.log.log(
-          `attendance reminders: ${sent}, leave escalations: ${escalated}, update reminders: ${updates}, overdue alerts: ${overdue}, review reminders: ${reviewsDue}, onboarding alerts: ${onboarding}`,
+          `attendance reminders: ${sent}, leave escalations: ${escalated}, update reminders: ${updates}, overdue alerts: ${overdue}, review reminders: ${reviewsDue}, onboarding alerts: ${onboarding}, MIS reports: ${reports}`,
         );
       }
     } catch (e) {

@@ -17,6 +17,7 @@ import { KpiModule } from './kpi/kpi.module';
 import { LeaveModule } from './leave/leave.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { OnboardingModule } from './onboarding/onboarding.module';
+import { MisModule } from './mis/mis.module';
 import { OrgModule } from './org/org.module';
 import { PerformanceModule } from './performance/performance.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -47,6 +48,7 @@ import { UsersModule } from './users/users.module';
     PerformanceModule,
     AchievementsModule,
     OnboardingModule,
+    MisModule,
     JobsModule,
   ],
   controllers: [HealthController],
