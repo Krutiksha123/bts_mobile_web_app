@@ -7,3 +7,5 @@ coverage
 web-build
 *.tsbuildinfo
 uploads/
+.env.production
+backups/

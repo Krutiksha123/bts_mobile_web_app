@@ -18,7 +18,9 @@ import { SettingsService } from '../settings/settings.service';
 @Injectable()
 export class JobsService {
   private readonly log = new Logger('Jobs');
-  private readonly enabled = process.env.JOBS_ENABLED !== 'false';
+  readonly enabled = process.env.JOBS_ENABLED !== 'false';
+  /** For the health check: when the scheduler last finished, and whether that run failed. */
+  readonly status: { lastRunAt: string | null; lastError: string | null } = { lastRunAt: null, lastError: null };
 
   constructor(
     private readonly prisma: PrismaService,
@@ -47,8 +49,12 @@ export class JobsService {
           `attendance reminders: ${sent}, leave escalations: ${escalated}, update reminders: ${updates}, overdue alerts: ${overdue}, review reminders: ${reviewsDue}, onboarding alerts: ${onboarding}, MIS reports: ${reports}`,
         );
       }
+      this.status.lastError = null;
     } catch (e) {
+      this.status.lastError = (e as Error).message;
       this.log.error('Scheduled job failed', e as Error);
+    } finally {
+      this.status.lastRunAt = new Date().toISOString();
     }
   }
 

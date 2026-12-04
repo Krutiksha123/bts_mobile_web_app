@@ -1,0 +1,12 @@
+.git
+**/node_modules
+**/dist
+**/.expo
+apps/mobile
+apps/api/uploads
+backups
+.env
+.env.*
+**/.env
+*.log
+.sandbox-ca.crt
