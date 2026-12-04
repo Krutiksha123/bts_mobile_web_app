@@ -50,7 +50,7 @@ The scope document's development plan has 8 stages. Stages 3 to 7 are done.
 
 ## Run it locally
 
-Needs Node 22, pnpm 10 and PostgreSQL 16 (or Docker).
+Needs Node 22, pnpm 10 and PostgreSQL 16 (or Docker). Step-by-step setup, APK build and server deployment are in [GETTING-STARTED.md](GETTING-STARTED.md).
 
 ```bash
 pnpm install
