@@ -9,3 +9,5 @@ web-build
 uploads/
 .env.production
 backups/
+test-results/
+playwright-report/
