@@ -16,7 +16,9 @@ import { LeaveModule } from './leave/leave.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { OrgModule } from './org/org.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { ProjectsModule } from './projects/projects.module';
 import { SettingsModule } from './settings/settings.module';
+import { TasksModule } from './tasks/tasks.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
@@ -35,6 +37,8 @@ import { UsersModule } from './users/users.module';
     NotificationsModule,
     AttendanceModule,
     LeaveModule,
+    ProjectsModule,
+    TasksModule,
     JobsModule,
   ],
   controllers: [HealthController],

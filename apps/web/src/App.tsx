@@ -6,6 +6,9 @@ import { AttendancePage } from './pages/AttendancePage';
 import { AuditPage } from './pages/AuditPage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
 import { ComingSoon } from './pages/ComingSoon';
+import { ProjectDetailPage, ProjectsPage } from './pages/ProjectsPage';
+import { TaskDetailPage } from './pages/TaskDetailPage';
+import { TasksPage } from './pages/TasksPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EmployeeDetailPage } from './pages/EmployeeDetailPage';
 import { EmployeeFormPage } from './pages/EmployeeFormPage';
@@ -49,8 +52,10 @@ export default function App() {
         <Route path="account/password" element={<ChangePasswordPage />} />
         <Route path="attendance" element={<AttendancePage />} />
         <Route path="leave" element={<LeavePage />} />
-        <Route path="tasks" element={<ComingSoon title="Tasks" stage="Stage 5 (weeks 8-9)" />} />
-        <Route path="projects" element={<ComingSoon title="Projects" stage="Stage 5 (weeks 8-9)" />} />
+        <Route path="tasks" element={<Guard perm="tasks.read"><TasksPage /></Guard>} />
+        <Route path="tasks/:id" element={<Guard perm="tasks.read"><TaskDetailPage /></Guard>} />
+        <Route path="projects" element={<Guard perm="projects.read"><ProjectsPage /></Guard>} />
+        <Route path="projects/:id" element={<Guard perm="projects.read"><ProjectDetailPage /></Guard>} />
         <Route path="kpi" element={<ComingSoon title="KPI & Performance" stage="Stage 6 (weeks 10-11)" />} />
         <Route path="achievements" element={<ComingSoon title="Achievements" stage="Stage 6 (weeks 10-11)" />} />
         <Route path="reports" element={<ComingSoon title="Reports & MIS" stage="Stage 7 (week 12)" />} />

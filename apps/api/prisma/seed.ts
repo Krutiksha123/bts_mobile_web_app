@@ -118,6 +118,50 @@ async function main() {
     if (p.headOf) await prisma.department.update({ where: { code: p.headOf }, data: { headId: ids[p.code] } });
   }
   console.log(`Demo team seeded (${people.length} people, password ${demoPassword})`);
+  await seedDemoWork(ids);
+}
+
+/** A sample project with milestones and tasks, created once. */
+async function seedDemoWork(ids: Record<string, string>) {
+  if (await prisma.project.findUnique({ where: { code: 'DEMO-BMS' } })) return;
+  const day = (n: number) => {
+    const d = new Date();
+    d.setUTCHours(0, 0, 0, 0);
+    d.setUTCDate(d.getUTCDate() + n);
+    return d;
+  };
+  const project = await prisma.project.create({
+    data: {
+      code: 'DEMO-BMS',
+      name: 'Smart BMS rollout, Pune office',
+      client: 'Demo Client',
+      description: 'Sample project created by the demo seed.',
+      ownerId: ids['BI-0003'],
+      status: 'ACTIVE',
+      startDate: day(-14),
+      endDate: day(30),
+      members: {
+        create: [
+          { employeeId: ids['BI-0003'], role: 'Owner' },
+          { employeeId: ids['BI-0004'], role: 'Lead' },
+          { employeeId: ids['BI-0005'] },
+          { employeeId: ids['BI-0006'] },
+        ],
+      },
+    },
+  });
+  const survey = await prisma.milestone.create({ data: { projectId: project.id, title: 'Site survey', dueDate: day(-7), completedAt: day(-8), sortOrder: 1 } });
+  const install = await prisma.milestone.create({ data: { projectId: project.id, title: 'Installation', dueDate: day(14), sortOrder: 2 } });
+  const tl = ids['BI-0004'];
+  await prisma.task.createMany({
+    data: [
+      { title: 'Site survey report', projectId: project.id, milestoneId: survey.id, ownerId: ids['BI-0005'], createdById: tl, priority: 'MEDIUM', status: 'COMPLETED', progress: 100, startDate: day(-14), dueDate: day(-8), completedAt: day(-8) },
+      { title: 'Install IoT gateways', projectId: project.id, milestoneId: install.id, ownerId: ids['BI-0005'], createdById: tl, priority: 'HIGH', status: 'IN_PROGRESS', progress: 40, startDate: day(-3), dueDate: day(5) },
+      { title: 'Prepare wiring diagram', projectId: project.id, milestoneId: install.id, ownerId: ids['BI-0006'], createdById: tl, priority: 'MEDIUM', startDate: day(0), dueDate: day(3) },
+      { title: 'Vendor follow-up for sensor stock', ownerId: ids['BI-0007'], createdById: ids['BI-0001'], priority: 'LOW', dueDate: day(7) },
+    ],
+  });
+  console.log('Demo project and tasks seeded');
 }
 
 main()

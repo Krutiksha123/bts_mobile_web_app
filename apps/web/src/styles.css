@@ -29,7 +29,7 @@ h3 { font-size: 15px; margin: 0 0 12px; }
 .card.flush { padding: 0; overflow-x: auto; }
 .card.narrow { max-width: 460px; }
 .pad { padding: 12px; }
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
 .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
 .stat span { color: var(--muted); font-size: 13px; display: block; }
 .stat b { font-size: 26px; }
@@ -60,7 +60,7 @@ fieldset { border: 1px solid var(--border); border-radius: 8px; margin: 8px 0 16
 legend { font-size: 13px; color: var(--muted); padding: 0 4px; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 16px; }
 .filters { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-.filters input { min-width: 260px; }
+.filters input:not([type=checkbox]) { min-width: 260px; }
 .pager { display: flex; gap: 12px; align-items: center; justify-content: flex-end; }
 .pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; margin-right: 4px; }
 .pill.active { background: #e3f5ea; color: var(--ok); }
@@ -115,4 +115,20 @@ button.note:hover { background: #f5f8fd; }
 @media (max-width: 760px) {
   .who small, .who > div:nth-child(2) { display: none; }
   .dropdown { width: 290px; }
+}
+
+/* Stage 5: tasks and projects */
+.progress { display: flex; align-items: center; gap: 8px; }
+.progress-track { flex: 1; min-width: 60px; height: 6px; background: #eef0f4; border-radius: 999px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--brand); border-radius: 999px; }
+.overdue { color: var(--danger); font-weight: 600; }
+.warn { color: var(--warn); }
+.prewrap { white-space: pre-wrap; }
+.member-pick { max-height: 280px; overflow-y: auto; margin-bottom: 8px; }
+.member-pick input.small { padding: 4px 8px; }
+.inline-form textarea { margin-bottom: 6px; }
+.pill { white-space: nowrap; }
+@media (max-width: 760px) {
+  .filters > * { max-width: 100%; min-width: 0 !important; flex: 1 1 100%; }
+  .filters label.check { flex: 0 0 auto; }
 }

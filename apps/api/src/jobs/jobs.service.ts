@@ -31,7 +31,11 @@ export class JobsService {
     try {
       const sent = await this.attendanceReminders();
       const escalated = await this.leave.escalateOverdue();
-      if (sent || escalated) this.log.log(`attendance reminders: ${sent}, leave escalations: ${escalated}`);
+      const updates = await this.dailyUpdateReminders();
+      const overdue = await this.overdueTaskAlerts();
+      if (sent || escalated || updates || overdue) {
+        this.log.log(`attendance reminders: ${sent}, leave escalations: ${escalated}, update reminders: ${updates}, overdue alerts: ${overdue}`);
+      }
     } catch (e) {
       this.log.error('Scheduled job failed', e as Error);
     }
@@ -75,5 +79,71 @@ export class JobsService {
       link: '/attendance',
     });
     return targets.length;
+  }
+
+  /**
+   * After tasks.dailyUpdateCutoff on a working day, remind owners of in-progress or
+   * blocked tasks who have posted no daily update today. Skips people on full-day leave.
+   */
+  async dailyUpdateReminders(now = new Date()): Promise<number> {
+    const tz = await this.calendar.timezone();
+    const cutoff = await this.settings.get('tasks.dailyUpdateCutoff');
+    if (hhmmToMinutes(localTime(now, tz)) < hhmmToMinutes(cutoff)) return 0;
+    const today = await this.calendar.today();
+    if (!(await this.calendar.workingDates(today, today)).length) return 0;
+
+    const emps = await this.prisma.employee.findMany({
+      where: {
+        status: 'ACTIVE',
+        userId: { not: null },
+        tasksOwned: { some: { status: { in: ['IN_PROGRESS', 'BLOCKED'] } } },
+        taskUpdates: { none: { date: dateOnly(today) } },
+      },
+      select: { id: true, userId: true },
+    });
+    if (!emps.length) return 0;
+    const leave = await this.calendar.approvedLeave(emps.map((e) => e.id), today, today);
+    const already = await this.prisma.notification.findMany({
+      where: { type: 'task.updateReminder', createdAt: { gte: new Date(now.getTime() - 24 * 3_600_000) }, body: today },
+      select: { userId: true },
+    });
+    const done = new Set(already.map((n) => n.userId));
+    const targets = emps.filter((e) => {
+      const l = leave.get(e.id)?.get(today);
+      return !(l && !l.halfDay) && !done.has(e.userId!);
+    });
+    await this.notify.toUsers(targets.map((e) => e.userId), {
+      type: 'task.updateReminder',
+      title: 'Please post your daily task update',
+      body: today,
+      link: '/tasks',
+    });
+    return targets.length;
+  }
+
+  /** Once a day per task, tell the owner and the assigner about open tasks past their due date. */
+  async overdueTaskAlerts(): Promise<number> {
+    const today = await this.calendar.today();
+    if (!(await this.calendar.workingDates(today, today)).length) return 0;
+    const day = dateOnly(today);
+    const tasks = await this.prisma.task.findMany({
+      where: {
+        status: { in: ['NOT_STARTED', 'IN_PROGRESS', 'BLOCKED', 'SUBMITTED'] },
+        dueDate: { lt: day },
+        OR: [{ lastOverdueAlertOn: null }, { lastOverdueAlertOn: { lt: day } }],
+      },
+      select: { id: true, number: true, title: true, ownerId: true, createdById: true, dueDate: true },
+      take: 500,
+    });
+    for (const t of tasks) {
+      await this.notify.toEmployees([t.ownerId, t.createdById !== t.ownerId ? t.createdById : null], {
+        type: 'task.overdue',
+        title: `Task #${t.number} is overdue`,
+        body: `${t.title} (due ${t.dueDate!.toISOString().slice(0, 10)})`,
+        link: `/tasks/${t.id}`,
+      });
+      await this.prisma.task.update({ where: { id: t.id }, data: { lastOverdueAlertOn: day } });
+    }
+    return tasks.length;
   }
 }

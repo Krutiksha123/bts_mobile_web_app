@@ -12,14 +12,14 @@ One codebase with three apps that share the same types and role rules.
 
 ## Build status
 
-The scope document's development plan has 8 stages. Stages 3 and 4 are done.
+The scope document's development plan has 8 stages. Stages 3, 4 and 5 are done.
 
 | Stage | Status |
 |-------|--------|
 | 3. Foundation: database, login, roles, employee master, basic admin | Done |
 | 4. Attendance and leave | Done |
-| 5. Tasks, daily updates, projects | Next |
-| 6. KPI, performance, achievements, onboarding | Planned |
+| 5. Tasks, daily updates, projects | Done |
+| 6. KPI, performance, achievements, onboarding | Next |
 | 7. MIS dashboard and scheduled Director reports | Planned |
 | 8. Testing and pilot | Planned |
 
@@ -34,8 +34,11 @@ The scope document's development plan has 8 stages. Stages 3 and 4 are done.
 - **Audit log** of every change to employees, users, departments and settings.
 - **Attendance**: check-in and check-out (with work mode), late and half-day detection in company time (Asia/Kolkata by default), monthly view with attendance %, team register for managers, correction requests with manager approval.
 - **Leave**: leave types and quotas, yearly balances (pro-rated for new joiners, carry-forward), apply with half days, balance and overlap checks, weekends and holidays excluded, approve/reject by the reporting manager or HR, cancel with balance restored, team leave calendar, company holidays, HR balance adjustments.
-- **Automation**: in-app notifications for requests and decisions, daily check-in reminder, escalation of leave pending over 48 hours (runs every 10 minutes inside the API; `JOBS_ENABLED=false` turns it off).
-- **Mobile app**: sign in, first-time password, Home (today's attendance, balances, reminders), Attendance (check-in/out, month history, corrections), Leave (balances, apply, cancel, holidays), Profile, and an Approvals tab for Team Leaders, HODs and HR to approve or reject leave and attendance corrections. My Tasks is a placeholder.
+- **Projects**: code, client, owner, dates and status; project team; milestones (delayed ones flagged); progress worked out live from tasks. HODs and Directors create projects; the owner or their manager edits them.
+- **Tasks**: assign to someone in your team (Team Leader, HOD, Director) or create your own; priority, start and due dates, project and milestone; status from Not started to Completed (only the assigner or a manager can cancel); comments; file uploads (up to 10 MB) and links; overdue flags; my / assigned by me / team views with filters and summary counts.
+- **Daily updates**: one per task per day from the task owner (work done, next steps, blockers, status, progress, hours, link; posting again the same day replaces it). The assigner or the owner's manager accepts it or asks for clarification.
+- **Automation**: in-app notifications for requests, decisions, task assignments, status changes, comments and reviews; daily check-in reminder; missing daily-update reminder after 19:00; once-a-day overdue task alerts to the owner and assigner; escalation of leave pending over 48 hours (runs every 10 minutes inside the API; `JOBS_ENABLED=false` turns it off).
+- **Mobile app**: sign in, first-time password, Home (today's attendance, balances, reminders), Attendance (check-in/out, month history, corrections), Leave (balances, apply, cancel, holidays), Profile, an Approvals tab for Team Leaders, HODs and HR to approve or reject leave and attendance corrections, and My Tasks (open and completed tasks, team tasks for managers, task detail with today's update form, comments and update review, and read-only project views).
 - **API docs** (Swagger) at `/api/docs`.
 
 ## Run it locally
