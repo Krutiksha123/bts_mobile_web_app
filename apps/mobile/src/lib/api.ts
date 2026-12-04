@@ -117,4 +117,5 @@ export const http = {
   get: <T>(p: string) => api<T>(p),
   post: <T>(p: string, body?: unknown) => api<T>(p, { method: 'POST', body: body ? JSON.stringify(body) : undefined }),
   patch: <T>(p: string, body: unknown) => api<T>(p, { method: 'PATCH', body: JSON.stringify(body) }),
+  del: <T>(p: string) => api<T>(p, { method: 'DELETE' }),
 };

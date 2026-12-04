@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import type { Permission } from '@bts/shared';
 import { useAuth } from './auth/AuthContext';
@@ -5,7 +6,6 @@ import { Layout } from './components/Layout';
 import { AttendancePage } from './pages/AttendancePage';
 import { AuditPage } from './pages/AuditPage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
-import { ComingSoon } from './pages/ComingSoon';
 import { AchievementsPage } from './pages/AchievementsPage';
 import { KpiDetailPage, KpiPage } from './pages/KpiPage';
 import { ChecklistPage, OnboardingPage } from './pages/OnboardingPage';
@@ -22,6 +22,10 @@ import { LoginPage } from './pages/LoginPage';
 import { OrgPage } from './pages/OrgPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { UsersPage } from './pages/UsersPage';
+
+// The MIS pages carry the chart library, so they load on first visit.
+const ReportsPage = lazy(() => import('./pages/ReportsPage').then((m) => ({ default: m.ReportsPage })));
+const ReportRunPage = lazy(() => import('./pages/ReportsPage').then((m) => ({ default: m.ReportRunPage })));
 
 function Guard({ perm, children }: { perm?: Permission; children: React.JSX.Element }) {
   const { can } = useAuth();
@@ -67,7 +71,8 @@ export default function App() {
         <Route path="onboarding" element={<OnboardingPage />} />
         <Route path="onboarding/me" element={<ChecklistPage />} />
         <Route path="onboarding/:employeeId" element={<ChecklistPage />} />
-        <Route path="reports" element={<ComingSoon title="Reports & MIS" stage="Stage 7 (week 12)" />} />
+        <Route path="reports" element={<Guard perm="reports.view"><Suspense fallback={<p className="muted">Loading…</p>}><ReportsPage /></Suspense></Guard>} />
+        <Route path="reports/runs/:id" element={<Guard perm="reports.view"><Suspense fallback={<p className="muted">Loading…</p>}><ReportRunPage /></Suspense></Guard>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

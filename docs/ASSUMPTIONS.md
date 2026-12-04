@@ -35,13 +35,17 @@ Each one can be changed later without rework; most are editable under **Settings
 | 12h | Performance reviews | Team Leaders, HODs and Directors review people in their scope; HR does not see reviews. Period label is free text (e.g. "2026 Q4"), one review per person per label. Sharing needs a rating (1 to 5) and feedback, and freezes the measured data; after sharing it can't be edited. Private notes are never shown to the employee. The reviewer gets one reminder 3 days before the due date. | Director + HR |
 | 12i | Achievements | Self-submitted achievements need approval from the reporting manager (HR if none); rejecting needs a reason. Achievements a manager records for their team are approved at once. Approved achievements are visible to the whole company. | HR |
 | 12j | Onboarding | A checklist starts automatically when an employee is added (HR can also start one). Due dates count from the joining date, or from today if the joining date has passed. Employees submit documents and only HR marks them verified; the files are visible to the employee and HR only. HR gets one alert a day per checklist with overdue items. | HR |
-| 13 | Director report times | Daily 09:00, weekly Monday 09:00, monthly on the 1st 09:00. | Director |
+| 13 | Director report times | Daily 09:00 (working days only), weekly Monday 09:00, monthly on the 1st 09:00, all in company time. Recipients start as every Director. Change them under Reports & MIS > Report schedules. | Director |
+| 13a | Report periods | Daily covers the last working day (Monday's covers Friday), weekly the last full Monday to Sunday, monthly the last calendar month. "Send now" sends the same period early and the scheduled run then skips it. | Director |
+| 13b | Report access | Recipients must be people who can view reports. Each gets a copy built with their own access (a Team Leader sees their team only; HR gets no performance section). Stored reports are visible only to their recipient. Only HODs, HR and Directors can export. | Director |
+| 13c | Report delivery | Email with a short summary, a sign-in link and (by default) Excel and PDF attachments for weekly and monthly reports; the daily one is link only. Also an in-app and push notification that names how many high-priority overdue tasks there are. | Director |
+| 13d | Attendance in reports | "Absent or not checked in" counts working-day no-shows; today's figures fill in through the day. The attendance % uses the same rule as the employee's monthly view. | HR |
 
 ## Still open (not assumed yet)
 
 - KPI calculation and weighting rules: defaults are in rows 12f and 12g, but scope section 8 says these must be agreed. Please confirm or change them.
 - Overtime and weekend work rules (check-in on a week off or holiday is recorded but has no special treatment yet).
 - iOS release (Expo supports it with little extra work).
-- Hosting provider and data location (India's DPDP Act), and the email provider for notifications and reports.
+- Hosting provider and data location (India's DPDP Act), the email (SMTP) provider for reports, and the Firebase project for Android push.
 - Who owns "Announcements" on the mobile Home screen (no module in the scope covers them).
 - Whether existing Excel records need importing, and in what format.

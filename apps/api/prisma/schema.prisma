@@ -52,6 +52,8 @@ model User {
   notifications      Notification[]
   taskComments       TaskComment[]
   taskAttachments    TaskAttachment[]
+  reportRuns         ReportRun[]
+  deviceTokens       DeviceToken[]
 
   @@map("users")
 }
@@ -729,4 +731,67 @@ model OnboardingItem {
 
   @@index([checklistId])
   @@map("onboarding_items")
+}
+
+// ---------------------------------------------------------------- MIS reports & push
+
+enum ReportFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+/// A scheduled Director report (scope section 9). Recipients, timing, format and sections are configurable.
+model ReportSchedule {
+  id               String          @id @default(uuid())
+  name             String
+  frequency        ReportFrequency
+  time             String          @default("09:00") // HH:mm in company time
+  weekday          String? // MON..SUN, weekly only
+  dayOfMonth       Int?            @map("day_of_month") // 1-28, monthly only
+  sections         String[]
+  recipientUserIds String[]        @map("recipient_user_ids")
+  attachExcel      Boolean         @default(true) @map("attach_excel")
+  attachPdf        Boolean         @default(true) @map("attach_pdf")
+  isActive         Boolean         @default(true) @map("is_active")
+  lastPeriod       String?         @map("last_period") // periodStart of the last generated run
+  createdAt        DateTime        @default(now()) @map("created_at")
+  updatedAt        DateTime        @updatedAt @map("updated_at")
+  runs             ReportRun[]
+
+  @@map("report_schedules")
+}
+
+/// One generated report for one recipient, stored with that recipient's access applied.
+model ReportRun {
+  id          String           @id @default(uuid())
+  scheduleId  String?          @map("schedule_id")
+  name        String
+  frequency   ReportFrequency?
+  userId      String?          @map("user_id")
+  periodStart DateTime         @map("period_start") @db.Date
+  periodEnd   DateTime         @map("period_end") @db.Date
+  data        Json
+  emailStatus String?          @map("email_status")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  schedule    ReportSchedule?  @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
+  user        User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([scheduleId, periodStart])
+  @@map("report_runs")
+}
+
+/// Firebase Cloud Messaging registration token for a signed-in device.
+model DeviceToken {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  token     String   @unique
+  platform  String   @default("android")
+  createdAt DateTime @default(now()) @map("created_at")
+  lastSeen  DateTime @default(now()) @map("last_seen")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("device_tokens")
 }
