@@ -6,6 +6,10 @@ import { AttendancePage } from './pages/AttendancePage';
 import { AuditPage } from './pages/AuditPage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
 import { ComingSoon } from './pages/ComingSoon';
+import { AchievementsPage } from './pages/AchievementsPage';
+import { KpiDetailPage, KpiPage } from './pages/KpiPage';
+import { ChecklistPage, OnboardingPage } from './pages/OnboardingPage';
+import { ReviewPage } from './pages/ReviewPage';
 import { ProjectDetailPage, ProjectsPage } from './pages/ProjectsPage';
 import { TaskDetailPage } from './pages/TaskDetailPage';
 import { TasksPage } from './pages/TasksPage';
@@ -56,8 +60,13 @@ export default function App() {
         <Route path="tasks/:id" element={<Guard perm="tasks.read"><TaskDetailPage /></Guard>} />
         <Route path="projects" element={<Guard perm="projects.read"><ProjectsPage /></Guard>} />
         <Route path="projects/:id" element={<Guard perm="projects.read"><ProjectDetailPage /></Guard>} />
-        <Route path="kpi" element={<ComingSoon title="KPI & Performance" stage="Stage 6 (weeks 10-11)" />} />
-        <Route path="achievements" element={<ComingSoon title="Achievements" stage="Stage 6 (weeks 10-11)" />} />
+        <Route path="kpi" element={<Guard perm="kpi.read"><KpiPage /></Guard>} />
+        <Route path="kpi/:id" element={<Guard perm="kpi.read"><KpiDetailPage /></Guard>} />
+        <Route path="performance/:id" element={<ReviewPage />} />
+        <Route path="achievements" element={<AchievementsPage />} />
+        <Route path="onboarding" element={<OnboardingPage />} />
+        <Route path="onboarding/me" element={<ChecklistPage />} />
+        <Route path="onboarding/:employeeId" element={<ChecklistPage />} />
         <Route path="reports" element={<ComingSoon title="Reports & MIS" stage="Stage 7 (week 12)" />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

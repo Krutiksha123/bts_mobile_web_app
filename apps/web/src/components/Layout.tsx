@@ -3,15 +3,16 @@ import { ROLE_LABELS, type Permission } from '@bts/shared';
 import { useAuth } from '../auth/AuthContext';
 import { NotificationBell } from './NotificationBell';
 
-const NAV: { to: string; label: string; perm?: Permission; soon?: boolean }[] = [
+const NAV: { to: string; label: string; perm?: Permission; soon?: boolean; manager?: boolean }[] = [
   { to: '/', label: 'Dashboard' },
   { to: '/employees', label: 'Employees', perm: 'employees.read' },
   { to: '/attendance', label: 'Attendance' },
   { to: '/leave', label: 'Leave' },
   { to: '/tasks', label: 'Tasks', perm: 'tasks.read' },
   { to: '/projects', label: 'Projects', perm: 'projects.read' },
-  { to: '/kpi', label: 'KPI & Performance', soon: true },
-  { to: '/achievements', label: 'Achievements', soon: true },
+  { to: '/kpi', label: 'KPI & Performance', perm: 'kpi.read' },
+  { to: '/achievements', label: 'Achievements' },
+  { to: '/onboarding', label: 'Onboarding', manager: true },
   { to: '/reports', label: 'Reports & MIS', perm: 'reports.view', soon: true },
   { to: '/organisation', label: 'Departments', perm: 'org.read' },
   { to: '/users', label: 'Users & Roles', perm: 'users.manage' },
@@ -27,7 +28,7 @@ export function Layout() {
       <aside className="sidebar">
         <div className="brand">BuildINT <b>One</b></div>
         <nav>
-          {NAV.filter((n) => !n.perm || can(n.perm)).map((n) => (
+          {NAV.filter((n) => (!n.perm || can(n.perm)) && (!n.manager || can('onboarding.manage') || user!.scope !== 'SELF')).map((n) => (
             <NavLink key={n.to} to={n.to} end={n.to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
               {n.label}
               {n.soon && <span className="soon">soon</span>}

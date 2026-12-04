@@ -50,6 +50,7 @@ export function EmployeeDetailPage() {
           <p className="muted">{e.employeeCode} · {e.designation?.title ?? 'No designation'} · {e.department?.name ?? 'No department'}</p>
         </div>
         <div className="row">
+          {can('onboarding.manage') && <Link className="btn ghost" to={`/onboarding/${e.id}`}>Onboarding</Link>}
           {can('employees.update') && <Link className="btn" to={`/employees/${e.id}/edit`}>Edit</Link>}
           {can('employees.deactivate') && !isSelf && (
             <button

@@ -65,7 +65,9 @@ export class OnboardingService {
     if (!emp) throw new NotFoundException('Employee not found');
     if (await this.prisma.onboardingChecklist.findUnique({ where: { employeeId } })) throw new ConflictException('Onboarding has already started for this employee.');
     const tpl = await this.prisma.onboardingTemplateItem.findMany({ where: { isActive: true }, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] });
-    const joining = isoDate(emp.dateOfJoining);
+    // Due dates count from the joining date, or from today for someone who joined earlier.
+    const today = await this.calendar.today();
+    const joining = isoDate(emp.dateOfJoining) > today ? isoDate(emp.dateOfJoining) : today;
     const c = await this.prisma.onboardingChecklist.create({
       data: {
         employeeId,
