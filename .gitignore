@@ -7,3 +7,7 @@ coverage
 web-build
 *.tsbuildinfo
 uploads/
+.env.production
+backups/
+test-results/
+playwright-report/
