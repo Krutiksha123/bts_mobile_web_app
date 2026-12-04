@@ -40,9 +40,9 @@ export default function Tasks() {
         <Card><Text style={s.muted}>{filter === 'open' ? 'No open tasks. Pull down to refresh.' : 'Nothing here yet.'}</Text></Card>
       )}
       {list.data?.map((t) => <TaskRow key={t.id} t={t} showOwner={filter === 'team'} />)}
-      <Pressable onPress={() => router.push('/projects')} style={[s.card, { backgroundColor: '#eef4fd', borderColor: '#cfe0fa' }]}>
-        <Text style={{ fontWeight: '600', color: colors.brand }}>My projects ›</Text>
-      </Pressable>
+      <LinkCard label="My projects" to="/projects" />
+      <LinkCard label="My KPIs" to="/kpis" />
+      <LinkCard label="Achievements" to="/achievements" />
     </ScrollView>
   );
 }
@@ -53,5 +53,13 @@ function Stat({ label, value, warn }: { label: string; value: number; warn?: boo
       <Text style={{ fontSize: 22, fontWeight: '700', color: warn ? colors.warn : colors.text }}>{value}</Text>
       <Text style={[s.muted, { fontSize: 12 }]}>{label}</Text>
     </View>
+  );
+}
+
+function LinkCard({ label, to }: { label: string; to: '/projects' | '/kpis' | '/achievements' }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={() => router.push(to)} style={[s.card, { backgroundColor: '#eef4fd', borderColor: '#cfe0fa' }]}>
+      <Text style={{ fontWeight: '600', color: colors.brand }}>{label} ›</Text>
+    </Pressable>
   );
 }

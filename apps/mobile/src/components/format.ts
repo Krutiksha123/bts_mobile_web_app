@@ -30,3 +30,5 @@ export const localToday = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
+export const kpiValue = (v: number | null, unit: string | null) => (v === null ? '—' : `${v}${unit ? ` ${unit}` : ''}`);
+export const REVIEW_COLORS: Record<import('@bts/shared').ReviewStatus, string> = { DRAFT: colors.warn, SHARED: colors.brand, ACKNOWLEDGED: colors.ok };
