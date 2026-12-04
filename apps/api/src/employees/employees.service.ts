@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { hasPermission, type EmployeeDto, type Paginated, type Role } from '@bts/shared';
 import * as bcrypt from 'bcryptjs';
@@ -6,6 +6,7 @@ import { randomBytes } from 'crypto';
 import { AccessService } from '../access/access.service';
 import { AuditService } from '../audit/audit.service';
 import type { RequestUser } from '../common/request-user';
+import { OnboardingService } from '../onboarding/onboarding.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateEmployeeDto, ListEmployeesQuery, UpdateEmployeeDto } from './employees.dto';
 
@@ -49,10 +50,13 @@ export function toEmployeeDto(e: EmployeeRow): EmployeeDto {
 
 @Injectable()
 export class EmployeesService {
+  private readonly log = new Logger('Employees');
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly access: AccessService,
     private readonly audit: AuditService,
+    private readonly onboarding: OnboardingService,
   ) {}
 
   async list(user: RequestUser, q: ListEmployeesQuery): Promise<Paginated<EmployeeDto>> {
@@ -139,6 +143,8 @@ export class EmployeesService {
       });
       const employee = toEmployeeDto(created);
       await this.audit.log({ actorId: actor.userId, action: 'employee.create', entity: 'employee', entityId: employee.id, after: employee });
+      // Every new joiner gets the company joining checklist (scope doc section 5, onboarding).
+      await this.onboarding.start(employee.id, actor.employeeId, actor.userId).catch((e) => this.log.warn(`Onboarding not started: ${(e as Error).message}`));
       return { employee, temporaryPassword };
     } catch (e) {
       this.handleUnique(e);
