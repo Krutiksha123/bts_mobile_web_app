@@ -12,7 +12,7 @@ One codebase with three apps that share the same types and role rules.
 
 ## Build status
 
-The scope document's development plan has 8 stages. Stages 3 to 7 are done.
+The scope document's development plan has 8 stages. Stages 3 to 7 are done, and stage 8 (pilot readiness) is in review.
 
 | Stage | Status |
 |-------|--------|
@@ -21,7 +21,7 @@ The scope document's development plan has 8 stages. Stages 3 to 7 are done.
 | 5. Tasks, daily updates, projects | Done |
 | 6. KPI, performance, achievements, onboarding | Done |
 | 7. MIS dashboard and scheduled Director reports | Done |
-| 8. Testing and pilot | Next |
+| 8. Testing and pilot: deployment, backups, monitoring, browser tests, UAT and launch plan | In review |
 
 ### What works now
 
@@ -91,6 +91,11 @@ System Admin: `admin@buildint.local` / `ChangeMe@123` (from `SEED_ADMIN_*` in `.
 pnpm --filter @bts/api test        # unit tests for role rules
 pnpm --filter @bts/api test:e2e    # API tests against a seeded database
 pnpm typecheck                     # all packages
+pnpm test:ui                       # browser tests of each role's main journey (Playwright, demo seed)
 ```
 
 CI runs all of these on every pull request (`.github/workflows/ci.yml`).
+
+## Deploying and operating
+
+[docs/OPERATIONS.md](docs/OPERATIONS.md) covers the Docker deployment (`docker-compose.prod.yml`), updates, the `/api/v1/health` check, nightly backups and restores.

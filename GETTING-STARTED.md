@@ -61,6 +61,9 @@ cd android && ./gradlew assembleRelease    # APK in android/app/build/outputs/ap
 
 ## 4. Put it on a server
 
+The simplest way is Docker: `docker-compose.prod.yml` runs the database, API, web portal and nightly backups together. Follow [docs/OPERATIONS.md](docs/OPERATIONS.md). To run it without Docker:
+
+
 1. Run PostgreSQL 16, and set `DATABASE_URL`, new `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`, `CORS_ORIGINS` (the web portal's address) and `WEB_URL` in `apps/api/.env`.
 2. Build and start the server:
    ```bash
@@ -81,4 +84,5 @@ The steps are in `docs/PUSH-AND-EMAIL.md`. Without them, everything else works.
 pnpm typecheck
 pnpm --filter @bts/api test        # unit tests
 pnpm --filter @bts/api test:e2e    # API tests (needs the demo seed)
+pnpm test:ui                       # browser tests (needs the demo seed; first run: pnpm exec playwright install chromium)
 ```
