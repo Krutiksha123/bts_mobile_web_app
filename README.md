@@ -12,15 +12,15 @@ One codebase with three apps that share the same types and role rules.
 
 ## Build status
 
-The scope document's development plan has 8 stages. Stages 3, 4 and 5 are done.
+The scope document's development plan has 8 stages. Stages 3 to 6 are done.
 
 | Stage | Status |
 |-------|--------|
 | 3. Foundation: database, login, roles, employee master, basic admin | Done |
 | 4. Attendance and leave | Done |
 | 5. Tasks, daily updates, projects | Done |
-| 6. KPI, performance, achievements, onboarding | Next |
-| 7. MIS dashboard and scheduled Director reports | Planned |
+| 6. KPI, performance, achievements, onboarding | Done |
+| 7. MIS dashboard and scheduled Director reports | Next |
 | 8. Testing and pilot | Planned |
 
 ### What works now
@@ -37,8 +37,12 @@ The scope document's development plan has 8 stages. Stages 3, 4 and 5 are done.
 - **Projects**: code, client, owner, dates and status; project team; milestones (delayed ones flagged); progress worked out live from tasks. HODs and Directors create projects; the owner or their manager edits them.
 - **Tasks**: assign to someone in your team (Team Leader, HOD, Director) or create your own; priority, start and due dates, project and milestone; status from Not started to Completed (only the assigner or a manager can cancel); comments; file uploads (up to 10 MB) and links; overdue flags; my / assigned by me / team views with filters and summary counts.
 - **Daily updates**: one per task per day from the task owner (work done, next steps, blockers, status, progress, hours, link; posting again the same day replaces it). The assigner or the owner's manager accepts it or asks for clarification.
-- **Automation**: in-app notifications for requests, decisions, task assignments, status changes, comments and reviews; daily check-in reminder; missing daily-update reminder after 19:00; once-a-day overdue task alerts to the owner and assigner; escalation of leave pending over 48 hours (runs every 10 minutes inside the API; `JOBS_ENABLED=false` turns it off).
-- **Mobile app**: sign in, first-time password, Home (today's attendance, balances, reminders), Attendance (check-in/out, month history, corrections), Leave (balances, apply, cancel, holidays), Profile, an Approvals tab for Team Leaders, HODs and HR to approve or reject leave and attendance corrections, and My Tasks (open and completed tasks, team tasks for managers, task detail with today's update form, comments and update review, and read-only project views).
+- **KPIs**: KPI templates (by department or designation) managed by Team Leaders, HODs and HR; KPIs assigned per person with target, unit, direction (higher or lower is better), weightage and period; progress recorded by the employee or their manager, with the history showing who recorded each value; a weighted KPI score per person and a team score table.
+- **Performance reviews**: Team Leaders, HODs and Directors start a review for a period. It shows a "measured from records" panel (KPI score, tasks completed and on time, overdue tasks, daily updates, hours, projects, approved achievements) kept separate from the manager's rating (1 to 5), strengths, areas to improve, feedback and private notes. The employee adds a self-assessment while it is a draft, then reads and acknowledges it once shared. The measured data is frozen when the review is shared.
+- **Achievements**: employees submit their own (manager approves or rejects with a reason); managers can recognise someone in their team directly. Approved achievements appear on a company-wide recognition wall.
+- **Onboarding**: a joining checklist starts automatically for every new employee from an HR-editable template, with items owned by HR, the manager or the employee and due dates counted from the joining date. Employees upload documents and HR verifies them. HR gets a daily alert for overdue items and a notice when a checklist is complete.
+- **Automation**: in-app notifications for requests, decisions, task assignments, status changes, comments and reviews; review due-date reminders to the reviewer; daily check-in reminder; missing daily-update reminder after 19:00; once-a-day overdue task alerts to the owner and assigner; escalation of leave pending over 48 hours (runs every 10 minutes inside the API; `JOBS_ENABLED=false` turns it off).
+- **Mobile app**: sign in, first-time password, Home (today's attendance, balances, reminders), Attendance (check-in/out, month history, corrections), Leave (balances, apply, cancel, holidays), Profile, an Approvals tab for Team Leaders, HODs and HR to approve or reject leave and attendance corrections, and My Tasks (open and completed tasks, team tasks for managers, task detail with today's update form, comments and update review, and read-only project views), My KPIs with progress recording, Achievements (recognition wall and adding your own), My reviews (self-assessment and acknowledgement), and the joining checklist on Profile (documents are uploaded on the web portal).
 - **API docs** (Swagger) at `/api/docs`.
 
 ## Run it locally

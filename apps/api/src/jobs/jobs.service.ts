@@ -3,6 +3,8 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { WorkCalendarService } from '../attendance/work-calendar.service';
 import { dateOnly, hhmmToMinutes, localTime } from '../common/time/tz';
 import { LeaveService } from '../leave/leave.service';
+import { OnboardingService } from '../onboarding/onboarding.service';
+import { PerformanceService } from '../performance/performance.service';
 import { NotificationsService } from '../notifications/notifications.module';
 import { PrismaService } from '../prisma/prisma.service';
 import { SettingsService } from '../settings/settings.service';
@@ -23,6 +25,8 @@ export class JobsService {
     private readonly calendar: WorkCalendarService,
     private readonly leave: LeaveService,
     private readonly notify: NotificationsService,
+    private readonly reviews: PerformanceService,
+    private readonly onboarding: OnboardingService,
   ) {}
 
   @Cron(CronExpression.EVERY_10_MINUTES)
@@ -33,8 +37,12 @@ export class JobsService {
       const escalated = await this.leave.escalateOverdue();
       const updates = await this.dailyUpdateReminders();
       const overdue = await this.overdueTaskAlerts();
-      if (sent || escalated || updates || overdue) {
-        this.log.log(`attendance reminders: ${sent}, leave escalations: ${escalated}, update reminders: ${updates}, overdue alerts: ${overdue}`);
+      const reviewsDue = await this.reviews.dueReminders();
+      const onboarding = await this.onboarding.overdueAlerts();
+      if (sent || escalated || updates || overdue || reviewsDue || onboarding) {
+        this.log.log(
+          `attendance reminders: ${sent}, leave escalations: ${escalated}, update reminders: ${updates}, overdue alerts: ${overdue}, review reminders: ${reviewsDue}, onboarding alerts: ${onboarding}`,
+        );
       }
     } catch (e) {
       this.log.error('Scheduled job failed', e as Error);

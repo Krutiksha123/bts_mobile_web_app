@@ -35,16 +35,16 @@ enum WorkMode {
 }
 
 model User {
-  id                 String         @id @default(uuid())
-  email              String         @unique
-  passwordHash       String         @map("password_hash")
-  isActive           Boolean        @default(true) @map("is_active")
-  mustChangePassword Boolean        @default(true) @map("must_change_password")
-  lastLoginAt        DateTime?      @map("last_login_at")
-  failedLogins       Int            @default(0) @map("failed_logins")
-  lockedUntil        DateTime?      @map("locked_until")
-  createdAt          DateTime       @default(now()) @map("created_at")
-  updatedAt          DateTime       @updatedAt @map("updated_at")
+  id                 String           @id @default(uuid())
+  email              String           @unique
+  passwordHash       String           @map("password_hash")
+  isActive           Boolean          @default(true) @map("is_active")
+  mustChangePassword Boolean          @default(true) @map("must_change_password")
+  lastLoginAt        DateTime?        @map("last_login_at")
+  failedLogins       Int              @default(0) @map("failed_logins")
+  lockedUntil        DateTime?        @map("locked_until")
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @updatedAt @map("updated_at")
   roles              UserRole[]
   employee           Employee?
   refreshTokens      RefreshToken[]
@@ -67,41 +67,43 @@ model UserRole {
 }
 
 model RefreshToken {
-  id         String    @id @default(uuid())
-  userId     String    @map("user_id")
-  tokenHash  String    @unique @map("token_hash")
-  expiresAt  DateTime  @map("expires_at")
-  revokedAt  DateTime? @map("revoked_at")
-  userAgent  String?   @map("user_agent")
-  createdAt  DateTime  @default(now()) @map("created_at")
-  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  userAgent String?   @map("user_agent")
+  createdAt DateTime  @default(now()) @map("created_at")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("refresh_tokens")
 }
 
 model Department {
-  id        String     @id @default(uuid())
-  name      String     @unique
-  code      String     @unique
-  headId    String?    @map("head_id")
-  isActive  Boolean    @default(true) @map("is_active")
-  createdAt DateTime   @default(now()) @map("created_at")
-  updatedAt DateTime   @updatedAt @map("updated_at")
-  head      Employee?  @relation("DepartmentHead", fields: [headId], references: [id], onDelete: SetNull)
-  employees Employee[] @relation("DepartmentEmployees")
+  id           String        @id @default(uuid())
+  name         String        @unique
+  code         String        @unique
+  headId       String?       @map("head_id")
+  isActive     Boolean       @default(true) @map("is_active")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  head         Employee?     @relation("DepartmentHead", fields: [headId], references: [id], onDelete: SetNull)
+  employees    Employee[]    @relation("DepartmentEmployees")
+  kpiTemplates KpiTemplate[]
 
   @@map("departments")
 }
 
 model Designation {
-  id        String     @id @default(uuid())
-  title     String     @unique
-  level     Int?
-  isActive  Boolean    @default(true) @map("is_active")
-  createdAt DateTime   @default(now()) @map("created_at")
-  updatedAt DateTime   @updatedAt @map("updated_at")
-  employees Employee[]
+  id           String        @id @default(uuid())
+  title        String        @unique
+  level        Int?
+  isActive     Boolean       @default(true) @map("is_active")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  employees    Employee[]
+  kpiTemplates KpiTemplate[]
 
   @@map("designations")
 }
@@ -114,8 +116,8 @@ model Employee {
   lastName           String           @map("last_name")
   workEmail          String           @unique @map("work_email")
   phone              String?
-  dateOfJoining      DateTime         @db.Date @map("date_of_joining")
-  dateOfExit         DateTime?        @db.Date @map("date_of_exit")
+  dateOfJoining      DateTime         @map("date_of_joining") @db.Date
+  dateOfExit         DateTime?        @map("date_of_exit") @db.Date
   status             EmploymentStatus @default(ACTIVE)
   workMode           WorkMode         @default(OFFICE) @map("work_mode")
   departmentId       String?          @map("department_id")
@@ -124,23 +126,32 @@ model Employee {
   createdAt          DateTime         @default(now()) @map("created_at")
   updatedAt          DateTime         @updatedAt @map("updated_at")
 
-  user               User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
-  department         Department?      @relation("DepartmentEmployees", fields: [departmentId], references: [id], onDelete: SetNull)
-  designation        Designation?     @relation(fields: [designationId], references: [id], onDelete: SetNull)
-  reportingManager   Employee?        @relation("ReportingLine", fields: [reportingManagerId], references: [id], onDelete: SetNull)
-  directReports      Employee[]       @relation("ReportingLine")
-  headOfDepartments  Department[]     @relation("DepartmentHead")
-  attendance         AttendanceRecord[]
-  corrections        AttendanceCorrection[] @relation("CorrectionEmployee")
-  correctionsToReview AttendanceCorrection[] @relation("CorrectionReviewer")
-  leaveBalances      LeaveBalance[]
-  leaveRequests      LeaveRequest[]         @relation("LeaveEmployee")
-  leaveToApprove     LeaveRequest[]         @relation("LeaveApprover")
-  projectsOwned      Project[]              @relation("ProjectOwner")
-  projectMemberships ProjectMember[]
-  tasksOwned         Task[]                 @relation("TaskOwner")
-  tasksCreated       Task[]                 @relation("TaskCreator")
-  taskUpdates        TaskUpdate[]
+  user                 User?                  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  department           Department?            @relation("DepartmentEmployees", fields: [departmentId], references: [id], onDelete: SetNull)
+  designation          Designation?           @relation(fields: [designationId], references: [id], onDelete: SetNull)
+  reportingManager     Employee?              @relation("ReportingLine", fields: [reportingManagerId], references: [id], onDelete: SetNull)
+  directReports        Employee[]             @relation("ReportingLine")
+  headOfDepartments    Department[]           @relation("DepartmentHead")
+  attendance           AttendanceRecord[]
+  corrections          AttendanceCorrection[] @relation("CorrectionEmployee")
+  correctionsToReview  AttendanceCorrection[] @relation("CorrectionReviewer")
+  leaveBalances        LeaveBalance[]
+  leaveRequests        LeaveRequest[]         @relation("LeaveEmployee")
+  leaveToApprove       LeaveRequest[]         @relation("LeaveApprover")
+  projectsOwned        Project[]              @relation("ProjectOwner")
+  projectMemberships   ProjectMember[]
+  tasksOwned           Task[]                 @relation("TaskOwner")
+  tasksCreated         Task[]                 @relation("TaskCreator")
+  taskUpdates          TaskUpdate[]
+  kpis                 EmployeeKpi[]          @relation("KpiOwner")
+  kpisAssigned         EmployeeKpi[]          @relation("KpiAssigner")
+  kpiUpdates           KpiUpdate[]            @relation("KpiRecorder")
+  reviews              PerformanceReview[]    @relation("ReviewSubject")
+  reviewsWritten       PerformanceReview[]    @relation("ReviewAuthor")
+  achievements         Achievement[]          @relation("AchievementOwner")
+  achievementsAdded    Achievement[]          @relation("AchievementCreator")
+  achievementsReviewed Achievement[]          @relation("AchievementReviewer")
+  onboarding           OnboardingChecklist?
 
   @@index([departmentId])
   @@index([reportingManagerId])
@@ -160,16 +171,16 @@ model AppSetting {
 
 /// Who changed what and when (scope doc section 13).
 model AuditLog {
-  id         String   @id @default(uuid())
-  actorId    String?  @map("actor_id")
-  action     String
-  entity     String
-  entityId   String?  @map("entity_id")
-  before     Json?
-  after      Json?
-  ip         String?
-  createdAt  DateTime @default(now()) @map("created_at")
-  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  id        String   @id @default(uuid())
+  actorId   String?  @map("actor_id")
+  action    String
+  entity    String
+  entityId  String?  @map("entity_id")
+  before    Json?
+  after     Json?
+  ip        String?
+  createdAt DateTime @default(now()) @map("created_at")
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
 
   @@index([entity, entityId])
   @@index([createdAt])
@@ -246,34 +257,34 @@ model Holiday {
 }
 
 model LeaveType {
-  id            String         @id @default(uuid())
-  code          String         @unique
-  name          String
-  annualQuota   Decimal?       @db.Decimal(5, 1) @map("annual_quota") // null = unlimited (e.g. loss of pay)
-  carryForward  Decimal        @default(0) @db.Decimal(5, 1) @map("carry_forward") // max days carried into next year
-  isPaid        Boolean        @default(true) @map("is_paid")
-  allowHalfDay  Boolean        @default(true) @map("allow_half_day")
-  isActive      Boolean        @default(true) @map("is_active")
-  createdAt     DateTime       @default(now()) @map("created_at")
-  updatedAt     DateTime       @updatedAt @map("updated_at")
-  balances      LeaveBalance[]
-  requests      LeaveRequest[]
+  id           String         @id @default(uuid())
+  code         String         @unique
+  name         String
+  annualQuota  Decimal?       @map("annual_quota") @db.Decimal(5, 1) // null = unlimited (e.g. loss of pay)
+  carryForward Decimal        @default(0) @map("carry_forward") @db.Decimal(5, 1) // max days carried into next year
+  isPaid       Boolean        @default(true) @map("is_paid")
+  allowHalfDay Boolean        @default(true) @map("allow_half_day")
+  isActive     Boolean        @default(true) @map("is_active")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+  balances     LeaveBalance[]
+  requests     LeaveRequest[]
 
   @@map("leave_types")
 }
 
 model LeaveBalance {
-  id            String    @id @default(uuid())
-  employeeId    String    @map("employee_id")
-  leaveTypeId   String    @map("leave_type_id")
-  year          Int
-  allocated     Decimal   @db.Decimal(5, 1)
-  carriedIn     Decimal   @default(0) @db.Decimal(5, 1) @map("carried_in")
-  adjustment    Decimal   @default(0) @db.Decimal(5, 1)
-  used          Decimal   @default(0) @db.Decimal(5, 1)
-  updatedAt     DateTime  @updatedAt @map("updated_at")
-  employee      Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  leaveType     LeaveType @relation(fields: [leaveTypeId], references: [id], onDelete: Cascade)
+  id          String    @id @default(uuid())
+  employeeId  String    @map("employee_id")
+  leaveTypeId String    @map("leave_type_id")
+  year        Int
+  allocated   Decimal   @db.Decimal(5, 1)
+  carriedIn   Decimal   @default(0) @map("carried_in") @db.Decimal(5, 1)
+  adjustment  Decimal   @default(0) @db.Decimal(5, 1)
+  used        Decimal   @default(0) @db.Decimal(5, 1)
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  employee    Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveType   LeaveType @relation(fields: [leaveTypeId], references: [id], onDelete: Cascade)
 
   @@unique([employeeId, leaveTypeId, year])
   @@map("leave_balances")
@@ -283,8 +294,8 @@ model LeaveRequest {
   id           String        @id @default(uuid())
   employeeId   String        @map("employee_id")
   leaveTypeId  String        @map("leave_type_id")
-  startDate    DateTime      @db.Date @map("start_date")
-  endDate      DateTime      @db.Date @map("end_date")
+  startDate    DateTime      @map("start_date") @db.Date
+  endDate      DateTime      @map("end_date") @db.Date
   halfDay      Boolean       @default(false) @map("half_day") // only for single-day requests
   days         Decimal       @db.Decimal(5, 1)
   reason       String
@@ -362,8 +373,8 @@ model Project {
   client      String?
   description String?
   ownerId     String?         @map("owner_id")
-  startDate   DateTime?       @db.Date @map("start_date")
-  endDate     DateTime?       @db.Date @map("end_date")
+  startDate   DateTime?       @map("start_date") @db.Date
+  endDate     DateTime?       @map("end_date") @db.Date
   status      ProjectStatus   @default(PLANNED)
   createdAt   DateTime        @default(now()) @map("created_at")
   updatedAt   DateTime        @updatedAt @map("updated_at")
@@ -391,7 +402,7 @@ model Milestone {
   id          String    @id @default(uuid())
   projectId   String    @map("project_id")
   title       String
-  dueDate     DateTime? @db.Date @map("due_date")
+  dueDate     DateTime? @map("due_date") @db.Date
   completedAt DateTime? @map("completed_at")
   sortOrder   Int       @default(0) @map("sort_order")
   createdAt   DateTime  @default(now()) @map("created_at")
@@ -414,10 +425,10 @@ model Task {
   priority           TaskPriority     @default(MEDIUM)
   status             TaskStatus       @default(NOT_STARTED)
   progress           Int              @default(0)
-  startDate          DateTime?        @db.Date @map("start_date")
-  dueDate            DateTime?        @db.Date @map("due_date")
+  startDate          DateTime?        @map("start_date") @db.Date
+  dueDate            DateTime?        @map("due_date") @db.Date
   completedAt        DateTime?        @map("completed_at")
-  lastOverdueAlertOn DateTime?        @db.Date @map("last_overdue_alert_on")
+  lastOverdueAlertOn DateTime?        @map("last_overdue_alert_on") @db.Date
   createdAt          DateTime         @default(now()) @map("created_at")
   updatedAt          DateTime         @updatedAt @map("updated_at")
   project            Project?         @relation(fields: [projectId], references: [id], onDelete: SetNull)
@@ -476,7 +487,7 @@ model TaskUpdate {
   blockers     String?
   status       TaskStatus
   progress     Int?
-  hoursSpent   Decimal?     @db.Decimal(4, 1) @map("hours_spent")
+  hoursSpent   Decimal?     @map("hours_spent") @db.Decimal(4, 1)
   link         String?
   review       UpdateReview @default(PENDING)
   reviewNote   String?      @map("review_note")
@@ -491,4 +502,231 @@ model TaskUpdate {
   @@index([employeeId, date])
   @@index([review])
   @@map("task_updates")
+}
+
+// ---------------------------------------------------------------- Stage 6: KPI, performance, achievements, onboarding
+
+enum KpiDirection {
+  HIGHER_IS_BETTER
+  LOWER_IS_BETTER
+}
+
+enum KpiPeriod {
+  MONTHLY
+  QUARTERLY
+  HALF_YEARLY
+  YEARLY
+}
+
+enum KpiStatus {
+  ACTIVE
+  CLOSED
+}
+
+enum ReviewStatus {
+  DRAFT
+  SHARED
+  ACKNOWLEDGED
+}
+
+enum AchievementCategory {
+  AWARD
+  CLIENT_APPRECIATION
+  MILESTONE
+  CERTIFICATION
+  INNOVATION
+  OTHER
+}
+
+enum AchievementStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum OnboardingOwner {
+  HR
+  MANAGER
+  EMPLOYEE
+}
+
+enum OnboardingItemStatus {
+  PENDING
+  SUBMITTED
+  DONE
+}
+
+/// Reusable KPI definitions, optionally aimed at a department or designation.
+model KpiTemplate {
+  id            String        @id @default(uuid())
+  title         String
+  description   String?
+  unit          String?
+  direction     KpiDirection  @default(HIGHER_IS_BETTER)
+  defaultTarget Decimal?      @map("default_target") @db.Decimal(14, 2)
+  weightage     Int           @default(0)
+  period        KpiPeriod     @default(QUARTERLY)
+  measurement   String?
+  departmentId  String?       @map("department_id")
+  designationId String?       @map("designation_id")
+  isActive      Boolean       @default(true) @map("is_active")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+  department    Department?   @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  designation   Designation?  @relation(fields: [designationId], references: [id], onDelete: SetNull)
+  kpis          EmployeeKpi[]
+
+  @@map("kpi_templates")
+}
+
+/// A KPI assigned to one employee for a period. Team KPIs are assigned to each member.
+model EmployeeKpi {
+  id           String       @id @default(uuid())
+  templateId   String?      @map("template_id")
+  employeeId   String       @map("employee_id")
+  assignedById String?      @map("assigned_by_id")
+  title        String
+  description  String?
+  unit         String?
+  direction    KpiDirection @default(HIGHER_IS_BETTER)
+  target       Decimal      @db.Decimal(14, 2)
+  weightage    Int          @default(0)
+  measurement  String?
+  periodStart  DateTime     @map("period_start") @db.Date
+  periodEnd    DateTime     @map("period_end") @db.Date
+  status       KpiStatus    @default(ACTIVE)
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+  template     KpiTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  employee     Employee     @relation("KpiOwner", fields: [employeeId], references: [id], onDelete: Cascade)
+  assignedBy   Employee?    @relation("KpiAssigner", fields: [assignedById], references: [id], onDelete: SetNull)
+  updates      KpiUpdate[]
+
+  @@index([employeeId, periodEnd])
+  @@map("employee_kpis")
+}
+
+/// A measured value recorded against a KPI. The latest value is the current actual.
+model KpiUpdate {
+  id           String      @id @default(uuid())
+  kpiId        String      @map("kpi_id")
+  value        Decimal     @db.Decimal(14, 2)
+  note         String?
+  evidenceLink String?     @map("evidence_link")
+  recordedById String?     @map("recorded_by_id")
+  byManager    Boolean     @default(false) @map("by_manager")
+  date         DateTime    @db.Date
+  createdAt    DateTime    @default(now()) @map("created_at")
+  kpi          EmployeeKpi @relation(fields: [kpiId], references: [id], onDelete: Cascade)
+  recordedBy   Employee?   @relation("KpiRecorder", fields: [recordedById], references: [id], onDelete: SetNull)
+
+  @@index([kpiId, createdAt])
+  @@map("kpi_updates")
+}
+
+/// A periodic review by the employee's manager (scope doc section 8).
+model PerformanceReview {
+  id             String       @id @default(uuid())
+  employeeId     String       @map("employee_id")
+  reviewerId     String?      @map("reviewer_id")
+  periodLabel    String       @map("period_label")
+  periodStart    DateTime     @map("period_start") @db.Date
+  periodEnd      DateTime     @map("period_end") @db.Date
+  dueDate        DateTime?    @map("due_date") @db.Date
+  status         ReviewStatus @default(DRAFT)
+  /// Snapshot of measured data (KPI score, task stats) taken when the review is shared.
+  measured       Json?
+  rating         Int?
+  strengths      String?
+  improvements   String?
+  feedback       String?
+  privateNotes   String?      @map("private_notes")
+  selfAssessment String?      @map("self_assessment")
+  employeeNote   String?      @map("employee_note")
+  sharedAt       DateTime?    @map("shared_at")
+  acknowledgedAt DateTime?    @map("acknowledged_at")
+  reminderSentAt DateTime?    @map("reminder_sent_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  employee       Employee     @relation("ReviewSubject", fields: [employeeId], references: [id], onDelete: Cascade)
+  reviewer       Employee?    @relation("ReviewAuthor", fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@unique([employeeId, periodLabel])
+  @@index([reviewerId, status])
+  @@map("performance_reviews")
+}
+
+model Achievement {
+  id           String              @id @default(uuid())
+  employeeId   String              @map("employee_id")
+  createdById  String?             @map("created_by_id")
+  title        String
+  description  String?
+  category     AchievementCategory @default(OTHER)
+  date         DateTime            @db.Date
+  evidenceLink String?             @map("evidence_link")
+  status       AchievementStatus   @default(PENDING)
+  reviewedById String?             @map("reviewed_by_id")
+  reviewNote   String?             @map("review_note")
+  reviewedAt   DateTime?           @map("reviewed_at")
+  createdAt    DateTime            @default(now()) @map("created_at")
+  updatedAt    DateTime            @updatedAt @map("updated_at")
+  employee     Employee            @relation("AchievementOwner", fields: [employeeId], references: [id], onDelete: Cascade)
+  createdBy    Employee?           @relation("AchievementCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  reviewedBy   Employee?           @relation("AchievementReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([employeeId])
+  @@index([status, date])
+  @@map("achievements")
+}
+
+/// The default joining checklist that new onboarding checklists are copied from.
+model OnboardingTemplateItem {
+  id            String          @id @default(uuid())
+  title         String
+  description   String?
+  owner         OnboardingOwner @default(HR)
+  isDocument    Boolean         @default(false) @map("is_document")
+  dueOffsetDays Int             @default(0) @map("due_offset_days")
+  sortOrder     Int             @default(0) @map("sort_order")
+  isActive      Boolean         @default(true) @map("is_active")
+  createdAt     DateTime        @default(now()) @map("created_at")
+
+  @@map("onboarding_template_items")
+}
+
+model OnboardingChecklist {
+  id            String           @id @default(uuid())
+  employeeId    String           @unique @map("employee_id")
+  startedById   String?          @map("started_by_id")
+  completedAt   DateTime?        @map("completed_at")
+  lastHrAlertOn DateTime?        @map("last_hr_alert_on") @db.Date
+  createdAt     DateTime         @default(now()) @map("created_at")
+  employee      Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  items         OnboardingItem[]
+
+  @@map("onboarding_checklists")
+}
+
+model OnboardingItem {
+  id          String               @id @default(uuid())
+  checklistId String               @map("checklist_id")
+  title       String
+  description String?
+  owner       OnboardingOwner
+  isDocument  Boolean              @default(false) @map("is_document")
+  dueDate     DateTime?            @map("due_date") @db.Date
+  sortOrder   Int                  @default(0) @map("sort_order")
+  status      OnboardingItemStatus @default(PENDING)
+  note        String?
+  fileName    String?              @map("file_name")
+  storageKey  String?              @map("storage_key")
+  mimeType    String?              @map("mime_type")
+  doneById    String?              @map("done_by_id")
+  doneAt      DateTime?            @map("done_at")
+  updatedAt   DateTime             @updatedAt @map("updated_at")
+  checklist   OnboardingChecklist  @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+
+  @@index([checklistId])
+  @@map("onboarding_items")
 }

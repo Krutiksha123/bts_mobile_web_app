@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import type { DepartmentDto, EmployeeDto, LeaveBalanceDto, LeaveRequestDto, Paginated, RegisterRow, TaskDto, TaskSummaryDto } from '@bts/shared';
+import { weightedKpiScore, type AchievementDto, type DepartmentDto, type EmployeeDto, type KpiDto, type LeaveBalanceDto, type LeaveRequestDto, type OnboardingDto, type OnboardingSummaryDto, type Paginated, type RegisterRow, type TaskDto, type TaskSummaryDto } from '@bts/shared';
 import { http } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { TodayCard } from '../components/TodayCard';
-import { TaskTable } from '../components/work';
+import { Progress, TaskTable, localToday } from '../components/work';
+import { ApiError } from '../api/client';
 import { Balances } from './LeavePage';
 
 export function DashboardPage() {
@@ -38,6 +39,25 @@ export function DashboardPage() {
     enabled: manager && can('tasks.read'),
   });
 
+  const myKpis = useQuery({ queryKey: ['kpis', 'mine'], queryFn: () => http.get<KpiDto[]>('/kpis?view=mine'), enabled: !!user!.employeeId });
+  const myOnboarding = useQuery({
+    queryKey: ['onboarding', 'detail', 'me'],
+    queryFn: () => http.get<OnboardingDto>('/onboarding/me'),
+    enabled: !!user!.employeeId,
+    retry: (n, e) => !(e instanceof ApiError && e.status === 404) && n < 2,
+  });
+  const openOnboarding = useQuery({
+    queryKey: ['onboarding', 'list', 'open'],
+    queryFn: () => http.get<OnboardingSummaryDto[]>('/onboarding?status=open'),
+    enabled: can('onboarding.manage'),
+  });
+  const pendingAchievements = useQuery({
+    queryKey: ['achievements', 'review'],
+    queryFn: () => http.get<AchievementDto[]>('/achievements?view=review'),
+    enabled: can('achievements.review'),
+  });
+  const currentKpis = myKpis.data?.filter((k) => k.status === 'ACTIVE' && k.periodStart <= localToday() && k.periodEnd >= localToday()) ?? [];
+
   const reg = register.data ?? [];
   const count = (...s: string[]) => reg.filter((r) => s.includes(r.day.status)).length;
   const monthAgo = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
@@ -46,6 +66,30 @@ export function DashboardPage() {
     <>
       <h1>Welcome, {user!.fullName.split(' ')[0]}</h1>
       {user!.employeeId && <TodayCard />}
+
+      {myOnboarding.data && !myOnboarding.data.completedAt && (
+        <div className="card">
+          <div className="row between"><h3>Your joining checklist</h3><Link to="/onboarding/me">Open</Link></div>
+          <Progress value={myOnboarding.data.percent} label={`${myOnboarding.data.done} of ${myOnboarding.data.total} done`} />
+        </div>
+      )}
+
+      {!!currentKpis.length && (
+        <div className="card">
+          <div className="row between"><h3>My KPIs this period</h3><Link to="/kpi">Details</Link></div>
+          <Progress value={weightedKpiScore(currentKpis)} label={`Weighted score ${weightedKpiScore(currentKpis) ?? '—'}%`} />
+        </div>
+      )}
+
+      {(!!pendingAchievements.data?.length || !!openOnboarding.data?.length) && (
+        <div className="stats">
+          {!!pendingAchievements.data?.length && <div className="stat"><span>Achievements to review</span><b>{pendingAchievements.data.length}</b><Link className="small" to="/achievements?tab=review">Review</Link></div>}
+          {!!openOnboarding.data?.length && (
+            <div className="stat"><span>People onboarding</span><b>{openOnboarding.data.length}</b>
+              <small className="muted">{openOnboarding.data.reduce((a, c) => a + c.overdue, 0)} overdue items</small><Link className="small" to="/onboarding">Open</Link></div>
+          )}
+        </div>
+      )}
 
       {user!.employeeId && myTasks.data && (
         <>

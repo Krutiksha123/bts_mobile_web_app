@@ -132,3 +132,10 @@ button.note:hover { background: #f5f8fd; }
   .filters > * { max-width: 100%; min-width: 0 !important; flex: 1 1 100%; }
   .filters label.check { flex: 0 0 auto; }
 }
+
+/* Stage 6: KPI, performance, achievements, onboarding */
+h4 { font-size: 13px; margin: 12px 0 4px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+tr.selected td { background: #eef4fd; }
+.achievements { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.achievements .card { margin-bottom: 0; }
+.card.achievement { border-top: 3px solid var(--brand); }

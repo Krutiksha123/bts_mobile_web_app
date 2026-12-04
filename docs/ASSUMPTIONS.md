@@ -30,11 +30,16 @@ Each one can be changed later without rework; most are editable under **Settings
 | 12c | Projects | HODs and Directors create projects; Team Leaders cannot. Project progress = completed tasks / all tasks except cancelled. Task visibility stays strict: project members see their own tasks, not everyone's, unless the task is in their scope. | Director |
 | 12d | Overdue alerts | Open tasks past their due date alert the owner and the assigner once per working day. | Team Leaders |
 | 12e | Attachments | Files up to 10 MB are stored on the API server's disk (`UPLOAD_DIR`). Move to object storage (e.g. S3) before going live. On the mobile app, files are listed but open from the web portal. | System Admin |
+| 12f | KPI score | Each KPI's % = actual / target (higher is better) or target / actual (lower is better; an actual of 0 counts as 100%). The weighted score caps each KPI at 100% and weights by weightage; if no weightages are set, KPIs count equally. The latest recorded value is the actual (values are totals so far, not increments). | Director + HODs |
+| 12g | KPI assignment | KPIs are assigned per person, by Team Leaders, HODs and HR within their scope, never to themselves. The employee and their manager can both record progress; the history shows which. Closed KPIs take no more updates. | Director + HODs |
+| 12h | Performance reviews | Team Leaders, HODs and Directors review people in their scope; HR does not see reviews. Period label is free text (e.g. "2026 Q4"), one review per person per label. Sharing needs a rating (1 to 5) and feedback, and freezes the measured data; after sharing it can't be edited. Private notes are never shown to the employee. The reviewer gets one reminder 3 days before the due date. | Director + HR |
+| 12i | Achievements | Self-submitted achievements need approval from the reporting manager (HR if none); rejecting needs a reason. Achievements a manager records for their team are approved at once. Approved achievements are visible to the whole company. | HR |
+| 12j | Onboarding | A checklist starts automatically when an employee is added (HR can also start one). Due dates count from the joining date, or from today if the joining date has passed. Employees submit documents and only HR marks them verified; the files are visible to the employee and HR only. HR gets one alert a day per checklist with overdue items. | HR |
 | 13 | Director report times | Daily 09:00, weekly Monday 09:00, monthly on the 1st 09:00. | Director |
 
 ## Still open (not assumed yet)
 
-- KPI calculation and weighting rules (scope section 8 says these must be agreed before development).
+- KPI calculation and weighting rules: defaults are in rows 12f and 12g, but scope section 8 says these must be agreed. Please confirm or change them.
 - Overtime and weekend work rules (check-in on a week off or holiday is recorded but has no special treatment yet).
 - iOS release (Expo supports it with little extra work).
 - Hosting provider and data location (India's DPDP Act), and the email provider for notifications and reports.

@@ -75,6 +75,8 @@ async function main() {
     }
   }
 
+  await seedPeopleDefaults();
+
   if (process.env.SEED_DEMO !== 'true') return;
 
   const dept = Object.fromEntries((await prisma.department.findMany()).map((d) => [d.code, d.id]));
@@ -119,6 +121,94 @@ async function main() {
   }
   console.log(`Demo team seeded (${people.length} people, password ${demoPassword})`);
   await seedDemoWork(ids);
+  await seedDemoPeople(ids);
+}
+
+/**
+ * ASSUMPTION: a typical joining checklist and a few starter KPI templates. Seeded once;
+ * HR edits the checklist under Onboarding and managers edit templates under KPI.
+ */
+async function seedPeopleDefaults() {
+  if (!(await prisma.onboardingTemplateItem.count())) {
+    const items: { title: string; owner: 'HR' | 'MANAGER' | 'EMPLOYEE'; isDocument?: boolean; dueOffsetDays: number; description?: string }[] = [
+      { title: 'Offer and appointment letter signed', owner: 'HR', dueOffsetDays: -3 },
+      { title: 'ID proof (Aadhaar / PAN)', owner: 'EMPLOYEE', isDocument: true, dueOffsetDays: 0, description: 'Upload a clear copy. HR verifies it.' },
+      { title: 'Address proof', owner: 'EMPLOYEE', isDocument: true, dueOffsetDays: 0 },
+      { title: 'Bank account details (cancelled cheque)', owner: 'EMPLOYEE', isDocument: true, dueOffsetDays: 3 },
+      { title: 'Education and previous employment documents', owner: 'EMPLOYEE', isDocument: true, dueOffsetDays: 7 },
+      { title: 'Employee record and app login created', owner: 'HR', dueOffsetDays: 0 },
+      { title: 'Laptop, email and tool access set up', owner: 'MANAGER', dueOffsetDays: 0 },
+      { title: 'Team introduction and buddy assigned', owner: 'MANAGER', dueOffsetDays: 1 },
+      { title: 'Read company policies and code of conduct', owner: 'EMPLOYEE', dueOffsetDays: 3 },
+      { title: 'First-month goals agreed with manager', owner: 'MANAGER', dueOffsetDays: 7 },
+      { title: 'HR induction session', owner: 'HR', dueOffsetDays: 7 },
+    ];
+    await prisma.onboardingTemplateItem.createMany({ data: items.map((i, n) => ({ ...i, isDocument: i.isDocument ?? false, sortOrder: n })) });
+  }
+  if (!(await prisma.kpiTemplate.count())) {
+    await prisma.kpiTemplate.createMany({
+      data: [
+        { title: 'On-time task completion', unit: '%', defaultTarget: 90, weightage: 30, period: 'QUARTERLY', measurement: 'Tasks completed by their due date, as a % of tasks completed' },
+        { title: 'Daily update compliance', unit: '%', defaultTarget: 95, weightage: 20, period: 'MONTHLY', measurement: 'Working days with a daily update posted' },
+        { title: 'Sites commissioned', unit: 'sites', defaultTarget: 5, weightage: 30, period: 'QUARTERLY', measurement: 'Sites handed over to the client' },
+        { title: 'Customer issues closed within SLA', unit: '%', defaultTarget: 95, weightage: 20, period: 'MONTHLY' },
+        { title: 'Average issue resolution time', unit: 'hours', direction: 'LOWER_IS_BETTER', defaultTarget: 24, weightage: 20, period: 'MONTHLY' },
+      ],
+    });
+  }
+}
+
+/** Demo KPIs, an achievement and an onboarding checklist, created once. */
+async function seedDemoPeople(ids: Record<string, string>) {
+  if (await prisma.employeeKpi.count({ where: { employeeId: ids['BI-0005'] } })) return;
+  const now = new Date();
+  const q = Math.floor(now.getUTCMonth() / 3);
+  const start = new Date(Date.UTC(now.getUTCFullYear(), q * 3, 1));
+  const end = new Date(Date.UTC(now.getUTCFullYear(), q * 3 + 3, 0));
+  const tl = ids['BI-0004'];
+  const tpl = await prisma.kpiTemplate.findMany();
+  const t = (title: string) => tpl.find((x) => x.title === title);
+  for (const emp of ['BI-0005', 'BI-0006']) {
+    const sites = await prisma.employeeKpi.create({
+      data: { templateId: t('Sites commissioned')?.id, employeeId: ids[emp], assignedById: tl, title: 'Sites commissioned', unit: 'sites', target: 5, weightage: 60, periodStart: start, periodEnd: end, measurement: 'Sites handed over to the client' },
+    });
+    const onTime = await prisma.employeeKpi.create({
+      data: { templateId: t('On-time task completion')?.id, employeeId: ids[emp], assignedById: tl, title: 'On-time task completion', unit: '%', target: 90, weightage: 40, periodStart: start, periodEnd: end },
+    });
+    if (emp === 'BI-0005') {
+      await prisma.kpiUpdate.createMany({
+        data: [
+          { kpiId: sites.id, value: 3, note: 'Pune and Nashik handed over', recordedById: ids[emp], date: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), Math.max(1, now.getUTCDate() - 1))) },
+          { kpiId: onTime.id, value: 85, recordedById: tl, byManager: true, date: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), Math.max(1, now.getUTCDate() - 1))) },
+        ],
+      });
+    }
+  }
+  await prisma.achievement.create({
+    data: {
+      employeeId: ids['BI-0005'], createdById: tl, title: 'Client appreciation for Pune BMS handover', category: 'CLIENT_APPRECIATION',
+      date: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)), status: 'APPROVED', reviewedById: tl, reviewedAt: now,
+      description: 'The client facilities head thanked the team for finishing a week early.',
+    },
+  });
+  if (!(await prisma.onboardingChecklist.findUnique({ where: { employeeId: ids['BI-0006'] } }))) {
+    const items = await prisma.onboardingTemplateItem.findMany({ where: { isActive: true }, orderBy: { sortOrder: 'asc' } });
+    const joined = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 2));
+    await prisma.onboardingChecklist.create({
+      data: {
+        employeeId: ids['BI-0006'],
+        startedById: ids['BI-0002'],
+        items: {
+          create: items.map((i, n) => ({
+            title: i.title, description: i.description, owner: i.owner, isDocument: i.isDocument, sortOrder: n,
+            dueDate: new Date(joined.getTime() + i.dueOffsetDays * 86_400_000),
+            ...(n < 2 ? { status: 'DONE' as const, doneAt: now, doneById: ids['BI-0002'] } : {}),
+          })),
+        },
+      },
+    });
+  }
+  console.log('Demo KPIs, achievement and onboarding seeded');
 }
 
 /** A sample project with milestones and tasks, created once. */
